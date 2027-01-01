@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { home, open, still } from "./help";
+import { home, open, still, visit } from "./help";
 
 const SIZES = [
   [320, 568],
@@ -216,7 +216,7 @@ test("nothing jumps while the page loads slowly", async ({ page, browserName }) 
           ]);
     }).observe({ type: "layout-shift", buffered: true });
   });
-  await page.goto(home());
+  await visit(page, home());
   await page.waitForTimeout(3000);
   const moves = await page.evaluate(() => (window as any).moves as [number, string][]);
   expect(

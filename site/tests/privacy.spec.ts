@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { home, jump, open as openPage } from "./help";
+import { home, jump, open as openPage, visit } from "./help";
 import { contrast, faults } from "./measure";
 
 async function open(page: Page) {
@@ -125,7 +125,7 @@ test("has no accessibility problems, and stays still with less motion", async ({
 test("can be read without scripts", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
   const page = await context.newPage();
-  await page.goto("/privacy");
+  await visit(page, "/privacy");
   await expect(title(page)).toHaveText("Privacy");
   await expect(page.getByText("31 days")).toBeVisible();
   await context.close();

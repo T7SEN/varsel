@@ -1,4 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
+import { visit } from "./help";
 import { contrast, faults } from "./measure";
 
 const CODE = "#2.0123456789";
@@ -9,7 +10,7 @@ test.beforeEach(({ page }) =>
 );
 
 async function open(page: Page, path = `/code${CODE}`) {
-  await page.goto(path, { waitUntil: "load" });
+  await visit(page, path);
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   await page.waitForSelector(".scene[data-live], .still.on", { state: "attached" });
 }
@@ -18,7 +19,7 @@ const pcOnly = () => test.skip(!!test.info().project.use.isMobile, "A phone goes
 
 test("a phone goes on to the app with its code", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Only for phones");
-  await page.goto(`/code${CODE}`);
+  await visit(page, `/code${CODE}`);
   await expect(page.getByText("the app")).toBeVisible();
   expect(page.url()).toMatch(/\/app#2\.0123456789$/);
 });

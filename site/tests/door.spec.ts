@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { visit } from "./help";
 
 /** Only where it goes matters here, and the app has its own tests. */
 test.beforeEach(({ page }) =>
@@ -10,7 +11,7 @@ const path = (url: string) => new URL(url).pathname + new URL(url).hash;
 test("a PC sees the page, and a phone goes on to the app", async ({ page, isMobile }) => {
   const drawn: string[] = [];
   page.on("request", (request) => drawn.push(new URL(request.url()).pathname));
-  await page.goto("/");
+  await visit(page, "/");
   if (!isMobile) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     return expect(path(page.url())).toBe("/");
@@ -24,7 +25,7 @@ test("a PC sees the page, and a phone goes on to the app", async ({ page, isMobi
 });
 
 test("a link to a part of the page shows it on a phone too", async ({ page }) => {
-  await page.goto("/#download");
+  await visit(page, "/#download");
   await expect(page.getByRole("link", { name: "Download for Windows" })).toBeInViewport();
   expect(path(page.url())).toBe("/#download");
 });
@@ -33,7 +34,7 @@ test("a phone takes a pairing link or an alert along", async ({ page, isMobile }
   test.skip(!isMobile, "Only for phones");
   for (const hash of ["#2.0123456789", "#/match?moment=7&pc=desk"]) {
     await page.goto("about:blank");
-    await page.goto(`/${hash}`);
+    await visit(page, `/${hash}`);
     await expect(page.getByText("the app")).toBeVisible();
     expect(path(page.url())).toBe(`/app${hash}`);
   }

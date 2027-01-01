@@ -1,11 +1,28 @@
-import { type Page, test } from "@playwright/test";
+import { type Page, errors, test } from "@playwright/test";
 export const SECTIONS = ["does", "works", "how", "download", "questions"] as const;
 /** A phone goes on to the app, except with a link to a part of the page. */
 export const home = () => (test.info().project.use.isMobile ? "/#top" : "/");
 
+/**
+ * Opens the page. About once in 150 times on a slow PC, WebKit for Windows gets a page with
+ * `Cross-Origin-Opener-Policy` and never shows it, even an empty one. Only then it's tried again.
+ */
+export async function visit(page: Page, path: string) {
+  const before = page.url();
+  const webkit = page.context().browser()?.browserType().name() === "webkit";
+  try {
+    await page.goto(path, webkit ? { timeout: 15_000 } : {});
+  } catch (error) {
+    const stuck = error instanceof errors.TimeoutError && page.url() === before;
+    if (!webkit || !stuck) throw error;
+    console.warn(`WebKit never showed ${path}, so it's opened again.`);
+    await page.goto(path);
+  }
+}
+
 /** Opens the page and waits until it has settled. */
 export async function open(page: Page, path = home()) {
-  await page.goto(path, { waitUntil: "load" });
+  await visit(page, path);
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   await page.waitForTimeout(250);
 }

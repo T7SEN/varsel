@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { jump, open as openPage, still } from "./help";
+import { jump, open as openPage, still, visit } from "./help";
 import { contrast, faults } from "./measure";
 
 const PAGES = ["", "/android", "/iphone", "/windows", "/alerts", "/questions"];
@@ -167,7 +167,7 @@ test("has no accessibility problems, and stays still with less motion", async ({
 test("can be read without scripts", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
   const page = await context.newPage();
-  await page.goto("/help/alerts");
+  await visit(page, "/help/alerts");
   await expect(title(page)).toBeVisible();
   // Nothing can switch between them, so all fixes are there.
   for (const text of ["Allow notifications", "Turn off silent mode", "Look at the switches"]) {

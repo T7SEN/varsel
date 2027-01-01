@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { home, SECTIONS, jump, open } from "./help";
+import { home, SECTIONS, jump, open, visit } from "./help";
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("everything is there and the links work", async ({ page }) => {
-    await page.goto(home());
+    await visit(page, home());
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".hull img")).toBeVisible();
     for (const id of SECTIONS) await expect(page.locator(`#${id} h2`)).toBeVisible();
@@ -102,7 +102,7 @@ test("gets over lost graphics, but doesn't try forever", async ({ page }) => {
 
 test("works when its own script, its font or a picture is missing", async ({ page }) => {
   await page.route(/woff2|index.*js|found\.webp/, (r) => r.abort());
-  await page.goto(home());
+  await visit(page, home());
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const id of SECTIONS) await expect(page.locator(`#${id} h2`)).toBeVisible();
   await page.getByRole("link", { name: "Get Varsel" }).click();

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { type Page, expect, test } from "@playwright/test";
-import { home, jump, open as openPage, still } from "./help";
+import { home, jump, open as openPage, still, visit } from "./help";
 import { contrast, faults } from "./measure";
 
 const ARTICLES = readdirSync(new URL("../wiki", import.meta.url)).map((file) => file.slice(0, -3));
@@ -145,7 +145,7 @@ test("every article fits", async ({ page, browserName, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const bad: string[] = [];
   for (const path of ["", ...ARTICLES.map((slug) => `/${slug}`)]) {
-    await page.goto(`/wiki${path}`);
+    await visit(page, `/wiki${path}`);
     for (const size of sizes) {
       await page.setViewportSize(size);
       const wide = await page.evaluate(() => {
@@ -349,7 +349,7 @@ test("can be read in front of the valley", async ({ page }) => {
 test("can be read without scripts", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
   const page = await context.newPage();
-  await page.goto("/wiki/install");
+  await visit(page, "/wiki/install");
   await expect(title(page)).toHaveText("Install Varsel");
   await expect(page.getByText("isn't endorsed by Riot Games")).toBeVisible();
   await context.close();
