@@ -21,8 +21,8 @@ export default defineConfig({
   globalSetup: "./src/setup.ts",
   fullyParallel: true,
   // Each test runs a browser, Varsel and a stand-in League client. With more at once, the PC
-  // would be what's slow.
-  workers: 5,
+  // would be what's slow. GitHub's has four cores and no graphics card.
+  workers: process.env.GITHUB_ACTIONS ? 2 : 5,
   timeout: 60_000,
   // GitHub also marks the line that failed, and keeps a page with the pictures and every step.
   reporter: process.env.GITHUB_ACTIONS

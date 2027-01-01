@@ -15,8 +15,9 @@ export default defineConfig({
   testDir: "tests",
   outputDir: "node_modules/.playwright",
   fullyParallel: true,
-  // With more windows at once, smooth scrolling isn't smooth anymore.
-  workers: 4,
+  // With more windows at once, smooth scrolling isn't smooth anymore. GitHub's computer has four
+  // cores and no graphics card.
+  workers: process.env.GITHUB_ACTIONS ? 2 : 4,
   timeout: 60_000,
   // GitHub also marks the line that failed, and keeps a page with the pictures and every step.
   reporter: process.env.GITHUB_ACTIONS

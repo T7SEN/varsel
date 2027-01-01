@@ -69,7 +69,7 @@ test("a tap is sent again on a new connection, and League gets it once", async (
   game,
 }) => {
   // Longer than Varsel waits for League, so it can't tell from the answer that this tap is done.
-  game.reaction = 2600;
+  game.reaction = 5000;
   game.queue();
   game.matchFound();
   await phone.button("Accept").click();
@@ -77,10 +77,12 @@ test("a tap is sent again on a new connection, and League gets it once", async (
   const { opened } = phoneSide;
   phoneSide.faults.hangUp();
   await expect(phone.lostBar).toBeVisible();
-  await expect(phone.lostBar).toBeHidden({ timeout: 1500 });
+  // Varsel waits up to 0.6 seconds. How long connecting takes is up to the computer.
+  await expect.poll(() => phoneSide.opened, { timeout: 1000, intervals: [50] }).toBe(opened + 1);
+  await expect(phone.lostBar).toBeHidden({ timeout: 4000 });
   expect(phoneSide.opened).toBe(opened + 1);
   expect(game.answer).toBe("None");
-  await expect(phone.accepted).toBeVisible();
+  await expect(phone.accepted).toBeVisible({ timeout: 8000 });
   expect(game.calls()).toEqual([ACCEPT]);
 });
 
@@ -109,7 +111,9 @@ test("a tap that League ignores says so", async ({ phone, game }) => {
   game.queue();
   game.matchFound();
   await phone.button("Accept").click();
-  await expect(phone.page.getByRole("alert").last()).toContainText("Check your PC", { timeout: 4000 });
+  await expect(phone.page.getByRole("alert").last()).toContainText("Check your PC", {
+    timeout: 4000,
+  });
   await expect(phone.accepted).toBeHidden();
   expect(game.calls()).toEqual([ACCEPT]);
 });

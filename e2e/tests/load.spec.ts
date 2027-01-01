@@ -7,8 +7,8 @@ const PARTS = 10;
 /** Set this to play others. A failure names the one it had. */
 const SEED = Number(process.env.VARSEL_SEED ?? 0);
 /**
- * A tap can reach League this long after its match is over, because the PC hasn't heard about the
- * end yet. League refuses it then.
+ * Varsel can send a tap this long after its match is over, because it hasn't heard about the end
+ * yet. League refuses it then.
  */
 const CROSSED = 250;
 
@@ -90,6 +90,20 @@ const takeAnswers = (phone: Phone) =>
  */
 const readTaps = (phone: Phone) =>
   phone.page.evaluate(() => (window as unknown as { taps: ("Accept" | "Decline")[] }).taps);
+
+/**
+ * When Varsel sent its answer number `index`. On a slow PC, League can get it a good while later.
+ * Varsel writes it down once League replies, and it waits 3 seconds for that.
+ */
+async function sentAt(phone: Phone, index: number): Promise<number> {
+  const find = () => {
+    const lines = phone.pcLog().split("\n").slice(0, -1);
+    return lines.filter((line) => /"POST".*\/ready-check\//.test(line))[index];
+  };
+  await expect.poll(find, { timeout: 4000 }).toBeDefined();
+  const { at, data } = JSON.parse(find()!) as { at: number; data: { ms: number } };
+  return at - data.ms;
+}
 
 /** What the screen says about the tap. */
 async function verdict(phone: Phone): Promise<Answer | "unsure" | null> {
@@ -177,7 +191,11 @@ async function play(
   if (calls.length > 1 || calls.some(({ call }) => !allowed.includes(call))) {
     wrong.push(`League got ${calls.map(({ call }) => call)}, tapped: ${taps}`);
   }
-  if (calls.some(({ at }) => at > ended + CROSSED)) wrong.push("a call after the match was over");
+  for (const [index, { at }] of calls.entries()) {
+    if (at <= ended + CROSSED) continue;
+    const late = (await sentAt(phone, before + index)) - ended;
+    if (late > CROSSED) wrong.push(`a call ${late} ms after the match was over`);
+  }
   const settledWell = !rushed && plan.fault === "none" && tapped && plan.ends === null;
   if (settledWell && calls.length !== 1) wrong.push("the tap never reached League");
   for (const shown of await takeAnswers(phone)) {

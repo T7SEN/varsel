@@ -23,8 +23,26 @@ export async function faults(page: Page): Promise<string[]> {
   });
 }
 
+/** Waits for everything that's fading or moving, such as the menu's background after a scroll. */
+const settled = (page: Page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    // The first frame tells the page about the scroll, and the next ones start what it changes.
+    for (let quiet = 0; quiet < 3; quiet += 1) {
+      await frame();
+      const moving = document.getAnimations().filter((one) => {
+        const ends = Number(one.effect?.getComputedTiming().endTime);
+        return one.playState === "running" && Number.isFinite(ends);
+      });
+      if (moving.length === 0) continue;
+      await Promise.allSettled(moving.map((one) => one.finished));
+      quiet = -1;
+    }
+  });
+
 /** Measures the text against what's really behind it, which a checker can't see here. */
 export async function contrast(page: Page) {
+  await settled(page);
   const spots = await page.evaluate(() => {
     const out: { name: string; color: string; large: boolean; r: number[] }[] = [];
     // The wiki's bar stays at the top on a phone too.

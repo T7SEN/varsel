@@ -141,7 +141,11 @@ export class Game {
 
 /** The phone's screen. */
 export class Phone {
-  constructor(readonly page: Page) {}
+  constructor(
+    readonly page: Page,
+    /** What its PC wrote down. */
+    readonly pcLog: () => string,
+  ) {}
 
   button(name: string) {
     return this.page.getByRole("button", { name, exact: true });
@@ -263,7 +267,7 @@ export const test = base.extend<Desk>({
       await page.addInitScript(() => localStorage.setItem("asked", "yes"));
       const link = pc.invites.at(-1) ?? "";
       await page.goto(`${phoneSide.url}/app${link.slice(link.indexOf("#"))}`);
-      const phone = new Phone(page);
+      const phone = new Phone(page, () => pc.log());
       await expect(phone.button("Find match")).toBeEnabled({ timeout: 15_000 });
       await use(phone);
       expect(blocked, "the page needs something its rules don't allow").toEqual([]);
