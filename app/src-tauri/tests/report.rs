@@ -5,7 +5,7 @@
 use std::fs;
 
 use tempfile::TempDir;
-use varsel_app::report::{form, save};
+use varsel_app::report::{SOURCE, form, save};
 
 #[test]
 fn a_report_never_takes_the_place_of_another_file() {
@@ -28,6 +28,8 @@ fn the_form_is_always_varsels_own() {
     let address = form("template=problem.yml&when=Just+now&versions=Varsel%200.1.0").unwrap();
     let start = "https://github.com/T7SEN/varsel/issues/new?template=problem.yml&";
     assert!(address.starts_with(start), "{address}");
+    // The link to the source code in About goes to the same place.
+    assert!(address.starts_with(&format!("{SOURCE}/")), "{address}");
     for bad in ["a b", "a\"b", "a#b", "a\\b", "a\nb", "a/../b", "\u{e9}"] {
         assert_eq!(form(bad), None, "{bad}");
     }

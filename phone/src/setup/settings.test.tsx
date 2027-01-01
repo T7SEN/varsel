@@ -426,11 +426,15 @@ test("About says what Varsel can't do and who sees what", async () => {
   expect(text()).toContain("the server in between can't read it");
   expect(text()).toContain("free, even on a stream that earns you money");
   expect(text()).toContain("can't change it, share copies of it or make money from it");
-  expect(text().toLowerCase()).not.toMatch(/open source|free software|github/);
+  expect(text().toLowerCase()).not.toMatch(/open source|free software/);
+  const source = screen.getByRole<HTMLAnchorElement>("link", { name: "Source code" });
+  expect(source.href).toBe("https://github.com/T7SEN/varsel");
+  // Varsel stays open behind it, so a match that's found meanwhile isn't missed.
+  expect(source.target).toBe("_blank");
   await tap("Licenses");
   expect(sheet()).toBe("Licenses");
-  const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-  expect(links).toEqual([
+  const links = within(screen.getByRole("dialog")).getAllByRole("link");
+  expect(links.map((link) => link.getAttribute("href"))).toEqual([
     "/licenses/varsel.txt",
     "/licenses/packages.txt",
     "/licenses/league.txt",

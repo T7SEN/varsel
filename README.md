@@ -136,6 +136,10 @@ There are no accounts, ads or tracking. What your PC and your phone say to each 
 
 ## Build it yourself
 
+<details>
+<summary><b>What you need and how to build it</b></summary>
+<br>
+
 The PC app is written in Rust with Tauri, the phone app and the website in TypeScript, and the server runs on Cloudflare Workers.
 
 You need Windows 10 or 11 (x64), Rust 1.100.1 with the MSVC build tools, Node 26.15.0, pnpm 12.29.0 and wasm-pack 0.15.2.
@@ -156,6 +160,8 @@ The end-to-end tests start the relay, the PC app and a stand-in for the League c
 pnpm --filter varsel-e2e exec playwright install chromium webkit
 pnpm --filter varsel-e2e test
 ```
+
+</details>
 
 ## License
 

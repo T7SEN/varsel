@@ -702,6 +702,28 @@ test("what's new has its own way in, and marks the version that runs", async () 
   expect(list.textContent).toContain("Version 0.1.0You have this");
 });
 
+test("the source code opens in the browser, and About stays where it is", async () => {
+  await openAbout();
+  await press("Source code");
+  expect(named("open_source")).toHaveLength(1);
+  expect(screen.getByText("Version 0.1.0")).toBeTruthy();
+  expect(screen.getByText(/no accounts, ads or tracking/)).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("about says so when the browser doesn't open", async () => {
+  answers.set("open_source", () => {
+    throw "Varsel couldn't open your browser.";
+  });
+  await openAbout();
+  await press("Source code");
+  expect((await screen.findByRole("alert")).textContent).toBe("Varsel couldn't open your browser.");
+  // It's gone after the next try works.
+  answers.delete("open_source");
+  await press("Source code");
+  await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+});
+
 test("the licenses of the packages inside are all there", async () => {
   await openAbout();
   await press("Licenses");

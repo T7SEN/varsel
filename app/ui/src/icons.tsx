@@ -40,6 +40,7 @@ export const Clock = icon(
     <path d="M12 7.5V12l3 2" />
   </>,
 );
+export const Code = icon("M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14");
 export const Copy = icon("M9 9h11v11H9zM15 9V4H4v11h5");
 export const Cross = icon("M6 6l12 12M18 6 6 18");
 export const Dash = icon("M7 12h10");
@@ -59,6 +60,7 @@ export const Lock = icon(
     <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
   </>,
 );
+export const Out = icon("M7.5 16.5l9-9M9 7.5h7.5V15");
 export const Paper = icon(
   "M7 3.5h7L18.5 8v12.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5ZM14 3.5V8h4.5M9 12.5h6M9 16h6",
 );

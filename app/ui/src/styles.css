@@ -1768,14 +1768,19 @@
   .texts {
     display: flex;
     flex-direction: column;
-    padding: 4px 22px 0;
+    height: 100%;
+    padding: 5px 22px;
+    /* It all fits, unless someone makes the text bigger. */
+    overflow-y: auto;
+    scrollbar-color: rgb(200 240 240 / 0.35) transparent;
+    scrollbar-width: thin;
     user-select: text;
 
     section {
       display: grid;
       grid-template-columns: 34px minmax(0, 1fr);
       gap: 0 14px;
-      padding-block: 17px;
+      padding-block: 10px;
     }
 
     section + section {

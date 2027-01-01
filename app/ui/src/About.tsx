@@ -1,10 +1,11 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { leaves } from "../../../phone/src/motion";
-import { Check, Gamepad, Info, Paper, Shield, Stack, Star } from "./icons";
+import { Check, Code, Gamepad, Info, Out, Paper, Shield, Stack, Star } from "./icons";
 import { type License, flow, readLicenses } from "./licenses";
 import { Mark } from "./Logo";
 import { NEWS } from "./news";
-import { Title } from "./parts";
+import { Alert, Title } from "./parts";
+import { openSource } from "./pc";
 
 export type Part = "about" | "news" | "licenses";
 
@@ -40,6 +41,12 @@ interface Props {
 }
 
 export function About({ part, version, onPart, onUp }: Props) {
+  const [error, setError] = useState<string>();
+  const source = () =>
+    openSource().then(
+      () => setError(undefined),
+      (problem: unknown) => setError(String(problem)),
+    );
   return (
     <>
       <Title up="Settings" onUp={onUp}>
@@ -71,9 +78,15 @@ export function About({ part, version, onPart, onUp }: Props) {
                 {title}
               </button>
             ))}
+            <button type="button" onClick={source}>
+              <Code />
+              Source code
+              <Out size={15} className="ml-auto" />
+            </button>
           </nav>
         </section>
       </div>
+      <Alert>{error}</Alert>
     </>
   );
 }

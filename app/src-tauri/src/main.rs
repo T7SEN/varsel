@@ -94,6 +94,7 @@ fn main() {
             window::get_log,
             window::save_report,
             window::open_form,
+            window::open_source,
             window::get_crash,
             window::forget_crash,
             window::rename_phone,

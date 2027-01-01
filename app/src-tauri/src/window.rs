@@ -492,6 +492,12 @@ pub async fn open_form(fields: String) -> Result<(), String> {
     browse(&address)
 }
 
+/// Opens Varsel's page on GitHub in the player's browser. The window can't choose the address.
+#[tauri::command]
+pub async fn open_source() -> Result<(), String> {
+    browse(report::SOURCE)
+}
+
 /// Opens an address in the player's browser.
 fn browse(address: &str) -> Result<(), String> {
     let wide = |text: &str| -> Vec<u16> { text.encode_utf16().chain([0]).collect() };

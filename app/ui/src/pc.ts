@@ -67,6 +67,8 @@ export const getLog = async (backMs: number) =>
 export const saveReport = (zip: Uint8Array) => invoke<string>("save_report", zip);
 /** Opens the form on GitHub in the player's browser. The zip shows in its folder. */
 export const openForm = (fields: string) => invoke<void>("open_form", { fields });
+/** Opens Varsel's page on GitHub in the player's browser. */
+export const openSource = () => invoke<void>("open_source");
 /** When Varsel crashed, until that's answered. */
 export const getCrash = () => invoke<number | null>("get_crash");
 export const forgetCrash = () => invoke<void>("forget_crash");

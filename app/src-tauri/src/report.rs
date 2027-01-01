@@ -5,7 +5,8 @@ use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
 const NAME: &str = "varsel-report";
-const FORM: &str = "https://github.com/T7SEN/varsel/issues/new?";
+/// Where Varsel's source code is.
+pub const SOURCE: &str = "https://github.com/T7SEN/varsel";
 /// More than anyone keeps in their Downloads folder.
 const MOST: u32 = 1000;
 
@@ -30,5 +31,8 @@ pub fn save(folder: &Path, zip: &[u8]) -> io::Result<PathBuf> {
 /// open anything else.
 pub fn form(fields: &str) -> Option<String> {
     let plain = |c: char| c.is_ascii_alphanumeric() || "=&%+-._*".contains(c);
-    fields.chars().all(plain).then(|| format!("{FORM}{fields}"))
+    fields
+        .chars()
+        .all(plain)
+        .then(|| format!("{SOURCE}/issues/new?{fields}"))
 }

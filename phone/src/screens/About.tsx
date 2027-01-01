@@ -21,6 +21,8 @@ const PARTS = {
   "Riot Games": NOTICE,
 };
 
+const SOURCE = "https://github.com/T7SEN/varsel";
+
 const LICENSES = [
   ["Varsel's license", "/licenses/varsel.txt"],
   ["Packages inside Varsel", "/licenses/packages.txt"],
@@ -50,6 +52,10 @@ export function About({ onBack }: { onBack: () => void }) {
         <div className="list">
           <LinkRow name="What's new" opensSheet onClick={() => setSheet("news")} />
           <LinkRow name="Licenses" opensSheet onClick={() => setSheet("licenses")} />
+          <a href={SOURCE} target="_blank" rel="noreferrer" className="row">
+            <b>Source code</b>
+            <Arrow size={18} />
+          </a>
         </div>
       </div>
       {sheet === "news" && (
