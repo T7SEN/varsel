@@ -58,11 +58,17 @@ function cause({ fault, size }: Plan, { faults }: Door) {
   }
 }
 
-/** Writes down every answer the screen shows and when, however short. */
-async function watchAnswers(phone: Phone) {
+/** Writes down every tap on an answer, and every answer the screen shows and when, however short. */
+async function watch(phone: Phone) {
   await phone.page.evaluate(() => {
     const seen: { answer: string; at: number }[] = [];
-    Object.assign(window, { seen });
+    const taps: string[] = [];
+    Object.assign(window, { seen, taps });
+    const tap = ({ target }: Event) => {
+      const name = (target as Element).closest("button")?.textContent?.trim();
+      if (name === "Accept" || name === "Decline") taps.push(name);
+    };
+    document.addEventListener("click", tap, true);
     let last: string | undefined;
     new MutationObserver(() => {
       const texts = [...document.querySelectorAll('main [role="status"]')];
@@ -77,6 +83,13 @@ const takeAnswers = (phone: Phone) =>
   phone.page.evaluate(() =>
     (window as unknown as { seen: { answer: string; at: number }[] }).seen.splice(0),
   );
+
+/**
+ * The taps that landed, and not what became of `click()`: on a slow PC it can give up on a tap that
+ * lands a moment later.
+ */
+const readTaps = (phone: Phone) =>
+  phone.page.evaluate(() => (window as unknown as { taps: ("Accept" | "Decline")[] }).taps);
 
 /** What the screen says about the tap. */
 async function verdict(phone: Phone): Promise<Answer | "unsure" | null> {
@@ -106,6 +119,7 @@ async function play(
   const door = doors[plan.side];
   if (!door) throw new Error(`no ${plan.side}`);
   const before = game.calls().length;
+  const earlier = (await readTaps(phone)).length;
   game.reaction = plan.reaction;
   game.matchFound();
   const { page } = phone;
@@ -115,13 +129,16 @@ async function play(
   if (plan.wants) {
     const button = phone.button(plan.wants);
     // Decline ignores a touch this soon, but not a keyboard, and that's what this click looks like.
+    // Without a fault the button always comes, but a slow PC may need longer to draw it.
+    const timeout = plan.fault === "none" ? 5000 : 1500;
     const click =
       plan.wants === "Accept"
-        ? button.click({ timeout: 1500 })
+        ? button.click({ timeout })
         : button
-            .click({ timeout: 1500, trial: true })
+            .click({ timeout, trial: true })
             .then(() => button.evaluate((it: HTMLElement) => it.click(), null, { timeout: 500 }));
-    tapped = await click.then(() => true, () => false);
+    await click.catch(() => {});
+    tapped = (await readTaps(phone)).length > earlier;
   }
   if (!plan.early) cause(plan, door);
 
@@ -144,7 +161,6 @@ async function play(
   } else {
     await page.waitForTimeout(500);
   }
-  if (!rushed && plan.fault === "none" && plan.wants && !tapped) wrong.push("there was nothing to tap");
   const { answer } = game;
   const ended = Date.now();
   game.queue();
@@ -152,10 +168,14 @@ async function play(
   await page.waitForTimeout(CROSSED + 50);
 
   const calls = game.league.calls.slice(before);
-  const wanted = plan.wants === "Accept" ? ACCEPT : DECLINE;
-  if (calls.length > (tapped ? 1 : 0)) wrong.push(`${calls.length} calls, tapped: ${tapped}`);
-  if (calls.some(({ call }) => call !== wanted)) {
-    wrong.push(`${calls.map(({ call }) => call)} instead of ${plan.wants}`);
+  // Read after the calls, so every call already has its tap here.
+  const taps = (await readTaps(phone)).slice(earlier);
+  const allowed: string[] = taps.map((name) => (name === "Accept" ? ACCEPT : DECLINE));
+  if (!rushed && plan.fault === "none" && plan.wants && taps.length === 0) {
+    wrong.push("there was nothing to tap");
+  }
+  if (calls.length > 1 || calls.some(({ call }) => !allowed.includes(call))) {
+    wrong.push(`League got ${calls.map(({ call }) => call)}, tapped: ${taps}`);
   }
   if (calls.some(({ at }) => at > ended + CROSSED)) wrong.push("a call after the match was over");
   const settledWell = !rushed && plan.fault === "none" && tapped && plan.ends === null;
@@ -164,7 +184,7 @@ async function play(
     const real = game.answers.filter(({ match, at }) => match >= game.match - 1 && at <= shown.at);
     if (real.at(-1)?.answer !== shown.answer) wrong.push(`${shown.answer} before League said it`);
   }
-  return { wrong, tapped, reached: calls.length > 0, answer };
+  return { wrong, tapped: taps.length > 0, reached: calls.length > 0, answer };
 }
 
 for (let part = 1; part <= PARTS; part += 1) {
@@ -181,7 +201,7 @@ for (let part = 1; part <= PARTS; part += 1) {
     const seed = SEED * PARTS + part;
     const next = numbers(seed);
     const doors = { phone: phoneSide, pc: pcSide };
-    await watchAnswers(phone);
+    await watch(phone);
     game.queue();
     const wrong: string[] = [];
     const sum = { tapped: 0, reached: 0, answered: 0 };
