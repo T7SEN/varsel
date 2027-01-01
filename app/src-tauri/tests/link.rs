@@ -638,7 +638,8 @@ async fn an_alert_that_failed_is_sent_again_in_time() {
     assert!(sent[1].0 - sent[0].0 > Duration::from_secs(1));
     // None of them can arrive after the match is over.
     let lives = |i: usize| sent[i].1["seconds"].as_u64().unwrap();
-    let passed = (sent[2].0 - sent[0].0).as_secs();
+    // A second of room, because they don't all take equally long to get here.
+    let passed = (sent[2].0 - sent[0].0).as_secs() - 1;
     assert!(lives(0) <= 12, "{}", lives(0));
     assert!(
         lives(2) <= lives(0) - passed,
