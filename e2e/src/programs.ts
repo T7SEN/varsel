@@ -2,7 +2,7 @@
 
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -205,6 +205,13 @@ export class Pc {
       throw error;
     }
     return pc;
+  }
+
+  /** What Varsel wrote down by itself, such as every tap and what League said. */
+  log(): string {
+    const folder = join(this.folder, "log");
+    const days = readdirSync(folder).filter((name) => name.endsWith(".jsonl"));
+    return days.map((day) => readFileSync(join(folder, day), "utf8")).join("");
   }
 
   stop() {

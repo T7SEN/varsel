@@ -16,6 +16,9 @@ concurrency:
 
 env:
   WRANGLER_SEND_METRICS: "false"
+  RUST_BACKTRACE: "1"
+
+# After the first failed test, the others still run. So one run shows everything that's wrong.
 
 jobs:
   pc:
@@ -30,17 +33,35 @@ jobs:
           node-version: 26.15.0
           cache: pnpm
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: pnpm install --frozen-lockfile
+      # Some tests only fail on a slow PC, so it helps to know which one it was.
+      - name: Describe this PC
+        run: |
+          Get-CimInstance Win32_Processor | Format-List Name, NumberOfLogicalProcessors
+          Get-CimInstance Win32_VideoController | Format-List Name
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, TotalVisibleMemorySize
+      - id: ready
+        run: pnpm install --frozen-lockfile
       - run: pnpm --filter varsel-ui test
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       # The program has the built window inside.
       - run: pnpm --filter varsel-ui build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       - run: cargo fmt --all --check
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-      - run: cargo test --workspace --all-features --locked --no-fail-fast
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+      - run: |
+          cargo test --workspace --all-features --locked --no-fail-fast 2>&1 |
+            Tee-Object "$env:RUNNER_TEMP/rust.txt"
+          $code = $LASTEXITCODE
+          if ($code) { node .github/failures.mjs "$env:RUNNER_TEMP/rust.txt" }
+          exit $code
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       # The tests write the message types for the web apps, and those are part of the project.
       - run: |
           $changed = git status --porcelain
           if ($changed) { throw "Not committed: $changed" }
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
 
   web:
     name: Phone app, site and relay
@@ -55,13 +76,39 @@ jobs:
           cache: pnpm
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo install wasm-pack --version 0.15.2 --locked
+      # Some tests only fail on a slow PC, so it helps to know which one it was.
+      - name: Describe this PC
+        run: |
+          Get-CimInstance Win32_Processor | Format-List Name, NumberOfLogicalProcessors
+          Get-CimInstance Win32_VideoController | Format-List Name
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, TotalVisibleMemorySize
       - run: pnpm install --frozen-lockfile
+      - id: ready
+        run: pnpm --filter varsel-phone exec playwright install chromium webkit
       - run: pnpm --filter varsel-relay test
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       - run: pnpm --filter varsel-phone test
-      - run: pnpm --filter varsel-phone exec playwright install chromium webkit
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       - run: pnpm --filter varsel-phone e2e
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       # The other tests of the site measure how it scrolls, and that needs a graphics card.
       - run: pnpm --filter varsel-site test door content privacy helping wiki
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       # The end-to-end tests run the PC app too.
       - run: pnpm --filter varsel-ui build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
       - run: pnpm --filter varsel-e2e test
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+      # Pictures, every step with its time, and what each side wrote down. To look at them, download
+      # the file at the bottom of the run's page and open index.html in one of its folders.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: failed-tests
+          path: |
+            phone/node_modules/.report
+            site/node_modules/.report
+            e2e/node_modules/.report
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,6 +1,6 @@
 // Everything between a tap on the phone and League, all of it real except League itself.
 
-import { type Page, test as base, expect } from "@playwright/test";
+import { type Page, type TestInfo, test as base, expect } from "@playwright/test";
 import { Door } from "./faults";
 import { APP, League, Pc, Relay } from "./programs";
 
@@ -199,6 +199,33 @@ interface Desk {
   phone: Phone;
 }
 
+interface Everyone {
+  page: Page;
+  pc: Pc;
+  game: Game;
+  said: string[];
+}
+
+/** Keeps what every side knows about a test that failed. The times can be compared. */
+async function keep(info: TestInfo, { page, pc, game, said }: Everyone) {
+  const calls = game.league.calls.map((call) =>
+    JSON.stringify({ ...call, at: new Date(call.at).toISOString() }),
+  );
+  const notes = {
+    "varsel on the pc": () => pc.log(),
+    "varsel on the phone": () => page.evaluate(() => localStorage.getItem("log") ?? ""),
+    "the phone's console": () => said.join("\n"),
+    "what league was told": () => calls.join("\n"),
+  };
+  for (const [name, read] of Object.entries(notes)) {
+    // Whatever broke the test can also keep one of them from being read.
+    const late = new Promise<string>((done) => setTimeout(done, 3000, "It didn't answer."));
+    const text = Promise.resolve().then(read);
+    const body = await Promise.race([text, late]).catch((error) => `It can't be read: ${error}`);
+    await info.attach(name, { body: body || "nothing", contentType: "text/plain" });
+  }
+}
+
 export const test = base.extend<Desk>({
   relay: async ({}, use) => {
     const { VARSEL_RELAY = "" } = process.env;
@@ -221,12 +248,17 @@ export const test = base.extend<Desk>({
     await use(door);
     door.close();
   },
-  phone: async ({ page, game, pcSide, phoneSide }, use) => {
+  phone: async ({ page, game, pcSide, phoneSide }, use, info) => {
     const pc = await Pc.start(pcSide.url, game.league);
     const blocked: string[] = [];
+    const said: string[] = [];
+    const now = () => new Date().toISOString();
     page.on("console", (message) => {
+      said.push(`${now()} ${message.type()}: ${message.text()}`);
       if (/content.security.policy/i.test(message.text())) blocked.push(message.text());
     });
+    page.on("pageerror", (error) => said.push(`${now()} ${error.stack ?? error}`));
+    let works = false;
     try {
       await page.addInitScript(() => localStorage.setItem("asked", "yes"));
       const link = pc.invites.at(-1) ?? "";
@@ -235,7 +267,9 @@ export const test = base.extend<Desk>({
       await expect(phone.button("Find match")).toBeEnabled({ timeout: 15_000 });
       await use(phone);
       expect(blocked, "the page needs something its rules don't allow").toEqual([]);
+      works = info.status === info.expectedStatus;
     } finally {
+      if (!works) await keep(info, { page, pc, game, said });
       pc.stop();
     }
   },

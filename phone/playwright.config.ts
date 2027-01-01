@@ -10,7 +10,10 @@ export default defineConfig({
   // A picture of the page tells more than the error, but only when something is wrong.
   use: { baseURL: `http://127.0.0.1:${PORT}`, screenshot: "only-on-failure" },
   outputDir: "node_modules/.playwright",
-  reporter: "list",
+  // GitHub also marks the line that failed, and keeps a page with the pictures and every step.
+  reporter: process.env.GITHUB_ACTIONS
+    ? [["list"], ["github"], ["html", { open: "never", outputFolder: "node_modules/.report" }]]
+    : "list",
   projects: [
     {
       name: "iphone",

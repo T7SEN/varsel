@@ -24,7 +24,10 @@ export default defineConfig({
   // would be what's slow.
   workers: 5,
   timeout: 60_000,
-  reporter: "list",
+  // GitHub also marks the line that failed, and keeps a page with the pictures and every step.
+  reporter: process.env.GITHUB_ACTIONS
+    ? [["list"], ["github"], ["html", { open: "never", outputFolder: "node_modules/.report" }]]
+    : "list",
   use: { screenshot: "only-on-failure" },
   projects: BROWSERS.flatMap(({ name, use }) => [
     { name, use, testIgnore: TIMING },

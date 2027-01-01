@@ -18,7 +18,10 @@ export default defineConfig({
   // With more windows at once, smooth scrolling isn't smooth anymore.
   workers: 4,
   timeout: 60_000,
-  reporter: "list",
+  // GitHub also marks the line that failed, and keeps a page with the pictures and every step.
+  reporter: process.env.GITHUB_ACTIONS
+    ? [["list"], ["github"], ["html", { open: "never", outputFolder: "node_modules/.report" }]]
+    : "list",
   use: { baseURL: SITE, headless: !visible, screenshot: "only-on-failure" },
   projects: [
     { name: "chrome", use: { ...devices["Desktop Chrome"], viewport, ...chrome } },
