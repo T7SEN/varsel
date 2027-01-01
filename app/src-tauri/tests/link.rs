@@ -633,20 +633,17 @@ async fn an_alert_that_failed_is_sent_again_in_time() {
     line.alerts(Some(address("one")), true).await;
     desk.wait_for(|view| view.phones[0].alerts.is_some()).await;
     desk.door.alert_answers.lock().unwrap().extend([503, 0]);
+    let found = Instant::now();
     desk.find_match();
     let sent = desk.door.wait_for_controls("push", 3).await;
     assert!(sent[1].0 - sent[0].0 > Duration::from_secs(1));
-    // None of them can arrive after the match is over.
-    let lives = |i: usize| sent[i].1["seconds"].as_u64().unwrap();
-    // A second of room, because they don't all take equally long to get here.
-    let passed = (sent[2].0 - sent[0].0).as_secs() - 1;
-    assert!(lives(0) <= 12, "{}", lives(0));
-    assert!(
-        lives(2) <= lives(0) - passed,
-        "{} then {}",
-        lives(0),
-        lives(2)
-    );
+    // None of them can arrive after the match is over, give or take a second. The first may say
+    // less, because it doesn't wait for League to say how long the match has.
+    for (at, alert) in &sent {
+        let lives = Duration::from_secs(alert["seconds"].as_u64().unwrap());
+        let ends = *at - found + lives;
+        assert!(ends <= Duration::from_secs(13), "{ends:?}: {sent:?}");
+    }
     // This one arrived.
     sleep(Duration::from_millis(2500)).await;
     assert_eq!(desk.alerts().len(), 3);
