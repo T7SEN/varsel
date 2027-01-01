@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import { GUIDE, guide } from "./build/guide.ts";
 
 /** The page offers the version that the apps have. */
 const version = /^version = "(.+)"/m.exec(
@@ -9,16 +10,17 @@ if (!version) throw new Error("Cargo.toml has no version");
 
 export default defineConfig({
   plugins: [
+    guide(),
     { name: "version", transformIndexHtml: (html) => html.replaceAll("%VERSION%", version) },
     {
       name: "door",
       apply: "build",
       // Not a module, because those wait until the page is there and a phone would see it first.
-      // A phone stays on the page about privacy, because people read that on a phone too.
+      // All other pages are for reading, and people do that on a phone too.
       transformIndexHtml: (_, { path }) =>
-        path.endsWith("/privacy.html")
-          ? []
-          : [{ tag: "script", attrs: { src: "/door.js" }, injectTo: "head-prepend" }],
+        /^\/(index|code)\.html$/.test(path)
+          ? [{ tag: "script", attrs: { src: "/door.js" }, injectTo: "head-prepend" }]
+          : [],
       generateBundle(_, bundle) {
         const door = bundle["door.js"];
         if (door?.type !== "chunk" || /^\s*(import|export)\b/m.test(door.code)) {
@@ -33,7 +35,7 @@ export default defineConfig({
     // The security rules don't allow files inside the page.
     assetsInlineLimit: 0,
     rolldownOptions: {
-      input: ["index.html", "code.html", "privacy.html", "src/door.ts"],
+      input: ["index.html", "code.html", "privacy.html", ...GUIDE, "src/door.ts"],
       output: {
         entryFileNames: ({ name }) => (name === "door" ? "door.js" : "assets/[name]-[hash].js"),
       },

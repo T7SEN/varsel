@@ -61,7 +61,7 @@ jobs:
       - run: pnpm --filter varsel-phone exec playwright install chromium webkit
       - run: pnpm --filter varsel-phone e2e
       # The other tests of the site measure how it scrolls, and that needs a graphics card.
-      - run: pnpm --filter varsel-site test door content privacy
+      - run: pnpm --filter varsel-site test door content privacy helping wiki
       # The end-to-end tests run the PC app too.
       - run: pnpm --filter varsel-ui build
       - run: pnpm --filter varsel-e2e test

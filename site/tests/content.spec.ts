@@ -109,7 +109,9 @@ test("every link goes to the right place", async ({ page }) => {
   expect(Object.fromEntries(links)).toMatchObject({
     "Download for Windows": `${repo}/releases/download/v${version}/Varsel_${version}_x64-setup.exe`,
     "the checksum on GitHub": `${repo}/releases/latest`,
-    Wiki: `${repo}/wiki`,
+    Wiki: "/wiki",
+    "Read the wiki": "/wiki",
+    Help: "/help",
     GitHub: repo,
     "Source code": repo,
     Privacy: "/privacy",

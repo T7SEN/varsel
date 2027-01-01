@@ -27,7 +27,8 @@ export async function faults(page: Page): Promise<string[]> {
 export async function contrast(page: Page) {
   const spots = await page.evaluate(() => {
     const out: { name: string; color: string; large: boolean; r: number[] }[] = [];
-    const bar = innerWidth > 900 ? 62 : 0;
+    // The wiki's bar stays at the top on a phone too.
+    const bar = document.querySelector(".wiki") ? 67 : innerWidth > 900 ? 62 : 0;
     for (const e of document.querySelectorAll<HTMLElement>(
       ".page h1,.page h2,.page h3,.page p,.page summary,.page a,.bar a",
     )) {

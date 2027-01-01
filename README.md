@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/T7SEN/varsel/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download_for_Windows-1f8791?style=for-the-badge"></a>
   <a href="https://varsel.t7sen.com"><img alt="Website" src="https://img.shields.io/badge/Website-0a2a40?style=for-the-badge"></a>
-  <a href="https://github.com/T7SEN/varsel/wiki"><img alt="Wiki" src="https://img.shields.io/badge/Wiki-0a2a40?style=for-the-badge"></a>
+  <a href="https://varsel.t7sen.com/wiki"><img alt="Wiki" src="https://img.shields.io/badge/Wiki-0a2a40?style=for-the-badge"></a>
 </p>
 
 <p align="center">
@@ -112,7 +112,7 @@ Remove your phones in Varsel first, under **Phones**, so the server forgets them
 - **Your PC has to be on.** Varsel keeps it awake in queue, but it can't wake it up. Plug a laptop in, because Windows can put it to sleep on battery anyway.
 - **A very warm Android phone can hold alerts back** until you unlock it. Keep Varsel open until it cools down.
 
-Something doesn't work? Open Varsel's settings, choose **Report a problem**, and it makes the report for you. The [wiki](https://github.com/T7SEN/varsel/wiki) has more help.
+Something doesn't work? Open Varsel's settings, choose **Report a problem**, and it makes the report for you. [Help](https://varsel.t7sen.com/help) has quick fixes, and the [wiki](https://varsel.t7sen.com/wiki) explains every part.
 
 ## Privacy
 
