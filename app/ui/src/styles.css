@@ -2250,11 +2250,6 @@
     }
   }
 
-  /* A digit moves every second, so it goes in few steps too. */
-  .tick {
-    animation-timing-function: steps(6);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

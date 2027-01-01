@@ -9,9 +9,8 @@ test("no rule means to reach ::before or ::after through :is(), which never does
   expect(styles).not.toMatch(/:is\([^)]*::/);
 });
 
-// On a fast screen these two made the window draw 240 pictures a second in champion select.
-test("the clock's digits and the time bar move in steps", () => {
-  expect(styles).toMatch(/\n {2}\.tick \{\s*animation-timing-function: steps\(\d+\)/);
+// On a fast screen it made the window draw 240 pictures a second in champion select.
+test("the time bar moves in steps", () => {
   expect(styles).toMatch(/\.meter \{[^}]*> i \{[^}]*transition: transform 0\.25s steps\(\d+\)/);
 });
 

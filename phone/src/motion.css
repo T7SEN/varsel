@@ -37,13 +37,6 @@
   );
 }
 
-/* One digit of a clock. Only the ones that change move. */
-.tick {
-  display: inline-block;
-  font-style: normal;
-  animation: tick 0.24s var(--ease) backwards;
-}
-
 /* A phone is paired. */
 .done {
   width: 84px;
@@ -96,13 +89,6 @@
 @keyframes grow {
   from {
     scale: 0.93;
-  }
-}
-
-@keyframes tick {
-  from {
-    opacity: 0.2;
-    translate: 0 -0.14em;
   }
 }
 

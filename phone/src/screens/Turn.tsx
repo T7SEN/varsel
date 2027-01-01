@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { useVarsel } from "../connection/store";
 import { useTap } from "../parts/Problem";
-import { Ticking } from "../parts/Ticking";
 import { seatName } from "../parts/champions";
 import { opens } from "../parts/guard";
 import { Down, Swap } from "../parts/icons";
@@ -67,7 +66,7 @@ export function Clock({ select }: { select: ChampSelectView }) {
         </h1>
         {remainingMs !== null && (
           <span role="timer" className="numbers">
-            <Ticking text={turnLeft(left)} />
+            {turnLeft(left)}
           </span>
         )}
       </div>

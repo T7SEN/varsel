@@ -116,7 +116,8 @@
 
   .art {
     background: center / cover;
-    animation: drift 24s ease-in-out infinite alternate;
+    /* It comes to rest, like the live valley. Anything that moves keeps a phone warm. */
+    animation: drift 24s ease-in-out forwards;
     /* The last one stays behind the new one until that's all there. */
     transition:
       opacity 0s 0.9s,
@@ -968,6 +969,13 @@
     b {
       font-size: 0.9375rem;
     }
+  }
+
+  .alert-note {
+    padding: 9px 16px 0;
+    color: var(--color-soft);
+    font-size: 0.78125rem;
+    line-height: 1.4;
   }
 
   .invite-note {
@@ -4829,7 +4837,9 @@
     }
   }
 
-  .digits > .tick {
+  .digits > i {
+    display: inline-block;
+    font-style: normal;
     animation: pop 0.4s var(--spring) backwards;
 
     &:nth-child(2) {
@@ -4881,7 +4891,8 @@
   .spinner {
     animation:
       fade-in 0.3s,
-      spin 0.8s linear infinite;
+      /* In steps, so the phone doesn't draw its screen 60 times a second for it. */
+      spin 0.8s steps(8) infinite;
   }
 
   /* The star, a crown, a lane, a picture. */

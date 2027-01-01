@@ -26,6 +26,7 @@ Varsel only does what you tap. It never accepts, declines or picks anything by i
 - **Champion select on the phone is for normal Summoner's Rift games, ARAM and ARAM: Mayhem.** In Arena and other special modes, you pick on your PC.
 - If your phone loses its connection, someone has to be at the PC. Varsel shows that it's lost, and it doesn't say "Accepted" until League does.
 - Your PC has to be on. Varsel keeps it awake in queue, but it can't wake it up. Plug a laptop in, because Windows can put it to sleep on battery anyway.
+- A very warm Android phone can hold alerts back until you unlock it. Keep Varsel open until it cools down.
 - Riot doesn't support other apps using the League client and can change it in any patch. If a patch breaks a button, Varsel turns that button off until it's fixed.
 
 ## Install

@@ -3,7 +3,6 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { glide, leaves } from "../../../phone/src/motion";
 import { ModeIcon } from "../../../phone/src/parts/ModeIcon";
-import { Ticking } from "../../../phone/src/parts/Ticking";
 import { seatName } from "../../../phone/src/parts/champions";
 import { championPicture, dataDragon, profilePicture } from "../../../phone/src/parts/dragon";
 import { Crown } from "../../../phone/src/parts/icons";
@@ -278,10 +277,10 @@ interface Time {
 function Passed({ ms, receivedAt }: Time) {
   const passed = () => ms + performance.now() - receivedAt;
   useSeconds(passed);
-  return <Ticking text={timePassed(passed())} />;
+  return timePassed(passed());
 }
 
-const Left = ({ ms, receivedAt }: Time) => <Ticking text={timeLeft(useLeft(ms, receivedAt))} />;
+const Left = ({ ms, receivedAt }: Time) => timeLeft(useLeft(ms, receivedAt));
 
 /** How long League waits for an answer. */
 const ANSWER_TIME = 12_000;
@@ -365,7 +364,7 @@ function Draft({ select, league }: { select: ChampSelectView; league: LeagueNow 
   );
 }
 
-const TurnLeft = ({ ms, receivedAt }: Time) => <Ticking text={turnLeft(useLeft(ms, receivedAt))} />;
+const TurnLeft = ({ ms, receivedAt }: Time) => turnLeft(useLeft(ms, receivedAt));
 
 interface PickerProps {
   seat: SeatView;

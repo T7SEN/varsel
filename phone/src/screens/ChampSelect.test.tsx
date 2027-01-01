@@ -159,6 +159,8 @@ test("the last five seconds say what happens", () => {
 test("the clock shows the same second as League", () => {
   show(pick({ remainingMs: 14_900 }));
   const clock = () => screen.getByRole("timer").textContent;
+  // Plain text, so its digits don't move.
+  expect(screen.getByRole("timer").children).toHaveLength(0);
   expect(clock()).toBe("0:14");
   change({ state: pick({ remainingMs: 25_000 }) });
   expect(clock()).toBe("0:25");

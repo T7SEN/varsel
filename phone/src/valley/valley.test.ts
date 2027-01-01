@@ -148,3 +148,14 @@ test("tilting the phone reaches the live valley", () => {
   hold(11);
   expect(workers[0]?.told.at(-1)).toMatchObject({ type: "lean" });
 });
+
+test("a touch anywhere reaches the live valley, until it's gone", () => {
+  show("night");
+  const touch = () => dispatchEvent(new Event("pointerdown"));
+  touch();
+  expect(workers[0]?.told.at(-1)).toEqual({ type: "touch" });
+  says("failed");
+  const told = workers[0]?.told.length;
+  touch();
+  expect(workers[0]?.told).toHaveLength(told ?? 0);
+});

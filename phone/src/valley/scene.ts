@@ -43,8 +43,8 @@ export interface Valley {
   /** Is there at once, the way it looks after `time` seconds. */
   jump: (art: Art, cover: ShaderCover, time: number) => void;
   lean: (x: number, y: number) => void;
-  /** Lets time pass and draws. */
-  draw: (seconds: number, width: number, height: number) => void;
+  /** Lets time pass and draws. With less `flow`, from 0 to 1, the haze and light drift slower. */
+  draw: (seconds: number, width: number, height: number, flow?: number) => void;
 }
 
 async function load(url: string) {
@@ -118,8 +118,8 @@ export async function buildValley(
   let spin = 0;
   const lean = new Lean(where);
 
-  function pass(seconds: number) {
-    time += seconds;
+  function pass(seconds: number, flow: number) {
+    time += seconds * flow;
     for (const name of Object.keys(goal) as (keyof Goal)[]) {
       now[name].forEach((value, part) => {
         const [next, faster] = ease(
@@ -135,7 +135,7 @@ export async function buildValley(
     }
     [flash, flashSpeed] = ease(flash, flashSpeed, 0, FLASH, seconds);
     lean.pass(seconds);
-    spin += seconds * turning();
+    spin += seconds * flow * turning();
   }
   const turning = () => 0.006 * (1 + (now.swirl[0] ?? 0) * 1.6);
 
@@ -238,8 +238,8 @@ export async function buildValley(
       spin = seconds * turning();
     },
     lean: (x, y) => lean.to(x, y),
-    draw(seconds, width, height) {
-      pass(seconds);
+    draw(seconds, width, height, flow = 1) {
+      pass(seconds, flow);
       draw(width, height);
     },
   };

@@ -65,6 +65,8 @@ export function addLiveValley(
       worker.postMessage(message, move);
     const resize = () => tell({ type: "size", ...size() });
     addEventListener("resize", resize);
+    const touch = () => tell({ type: "touch" });
+    if (where === "phone") addEventListener("pointerdown", touch, { passive: true });
     let unfollow = () => {};
     running = {
       tell,
@@ -72,6 +74,7 @@ export function addLiveValley(
         worker.terminate();
         canvas.remove();
         removeEventListener("resize", resize);
+        removeEventListener("pointerdown", touch);
         unfollow();
       },
     };

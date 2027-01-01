@@ -18,7 +18,6 @@ import { LANES } from "../parts/lanes";
 import { Scene, Space, Title } from "../parts/Scene";
 import { Pc, Ring, Status } from "../parts/Status";
 import { OpenSettings } from "../parts/StatusBar";
-import { Ticking } from "../parts/Ticking";
 import { timeLeft, timePassed, useLeft, useSeconds } from "../parts/time";
 import type { GameView } from "../protocol/generated/GameView";
 import type { RemoteState } from "../protocol/generated/RemoteState";
@@ -75,7 +74,7 @@ function GameTime({ elapsedMs }: { elapsedMs: number }) {
   useSeconds(passed);
   return (
     <span role="timer" aria-label="Game time" className="numbers status-time">
-      <Ticking text={timePassed(passed())} />
+      {timePassed(passed())}
     </span>
   );
 }
@@ -362,7 +361,7 @@ function NextTry() {
       text="Keep this open and it connects by itself"
       end={
         <span role="timer" className="numbers status-time">
-          <Ticking text={timeLeft(left)} />
+          {timeLeft(left)}
         </span>
       }
     />

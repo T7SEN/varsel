@@ -767,8 +767,9 @@ section {
 }
 
 /* As tall as with the longest answer, so the page below never moves. */
+/* Room for the longest answer, so the page stays as tall when another one opens. */
 .acc {
-  min-height: 520px;
+  min-height: 602px;
   interpolate-size: allow-keywords;
 }
 
@@ -1185,7 +1186,7 @@ details[open]::details-content {
   }
 
   .acc {
-    min-height: 560px;
+    min-height: 581px;
   }
 
   summary {

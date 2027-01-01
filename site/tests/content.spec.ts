@@ -145,7 +145,8 @@ test("the questions open one at a time, with the mouse and the keyboard", async 
   expect(await opened()).toEqual([0]);
   const tall = await page.evaluate(() => document.documentElement.scrollHeight);
   const all = page.locator("summary");
-  for (let i = 1; i < 6; i++) {
+  await expect(all).toHaveCount(7);
+  for (let i = 1; i < 7; i++) {
     await all.nth(i).click();
     await page.waitForTimeout(350);
     expect(await opened()).toEqual([i]);

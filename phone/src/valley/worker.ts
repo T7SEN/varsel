@@ -20,6 +20,7 @@ export type ToValley =
   | ({ type: "size" } & Size)
   | ({ type: "show" } & Shown)
   | { type: "lean"; x: number; y: number }
+  | { type: "touch" }
   | { type: "visible"; visible: boolean };
 
 /** `lost` can work again later. `failed` can't. */
@@ -64,7 +65,7 @@ async function start(canvas: OffscreenCanvas, where: Where) {
     const height = Math.max(1, Math.round(size.height * sharpness.scale));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
-    live.draw(seconds, width, height);
+    live.draw(seconds, width, height, pace.flow);
   };
   const pixel = new Uint8Array(4);
   /** How many milliseconds a frame takes. Reading a pixel waits until it's really drawn. */
@@ -115,6 +116,7 @@ self.onmessage = ({ data }: MessageEvent<ToValley>) => {
     case "start":
       ({ art, cover } = data);
       pace = new Pace(data.where);
+      pace.sleeps = data.where === "phone";
       pace.stopsAtRest = data.still ?? false;
       return void start(data.canvas, data.where);
     case "show":
@@ -124,14 +126,16 @@ self.onmessage = ({ data }: MessageEvent<ToValley>) => {
       valley?.show(art, cover);
       return wake();
     case "lean":
-      pace.lean(data.x, data.y, performance.now());
-      valley?.lean(data.x, data.y);
+      if (pace.lean(data.x, data.y, performance.now())) valley?.lean(data.x, data.y);
       return wake();
+    case "touch":
     case "size":
       pace.stir(performance.now());
       return wake();
     case "visible":
       visible = data.visible;
+      // The player is back. On a PC it may be a game that they're back from.
+      if (visible && pace.sleeps) pace.stir(performance.now());
       return run();
   }
 };

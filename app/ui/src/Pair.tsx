@@ -210,11 +210,7 @@ function TimeLeft({ until, whole }: { until: number; whole: number }) {
         <span style={{ width: `${(left / whole) * 100}%` }} />
       </span>
       <b role="timer">
-        {[...time].map((digit, place) => (
-          <i key={`${place} ${digit}`} className="tick">
-            {digit}
-          </i>
-        ))}
+        {time}
       </b>
     </div>
   );

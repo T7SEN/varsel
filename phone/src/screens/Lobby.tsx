@@ -23,7 +23,6 @@ import {
 import { opens, useGuard } from "../parts/guard";
 import { Clock, Down, FullStar, Leave, Star, Warning } from "../parts/icons";
 import { aboutMode, lobbyTitle } from "../parts/modes";
-import { Ticking } from "../parts/Ticking";
 import { timeLeft, useLeft } from "../parts/time";
 import { useGlide } from "../parts/useGlide";
 import type { Place } from "../picks";
@@ -356,7 +355,7 @@ function Penalty({ ms }: { ms: number }) {
       title="Queue penalty"
       end={
         <span role="timer" className="numbers">
-          <Ticking text={timeLeft(left)} />
+          {timeLeft(left)}
         </span>
       }
     >

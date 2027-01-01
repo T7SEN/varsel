@@ -5,7 +5,6 @@ import { Card } from "../parts/Card";
 import { ChampionPicture } from "../parts/ChampionPicture";
 import { ModeIcon } from "../parts/ModeIcon";
 import { LaneWords, Member, Player } from "../parts/Player";
-import { Ticking } from "../parts/Ticking";
 import { TooLate } from "../parts/TooLate";
 import { WatchOnly } from "../parts/WatchOnly";
 import { WhoLeft } from "../parts/WhoLeft";
@@ -103,7 +102,7 @@ function Timer({ elapsedMs, estimateMs }: QueueView) {
   return (
     <>
       <p role="timer" className="numbers queue-timer" data-long={time.length > 5 || undefined}>
-        <Ticking text={time} />
+        {time}
       </p>
       {estimateMs !== null && (
         // Bold, because the end of it can be right in front of the beam.

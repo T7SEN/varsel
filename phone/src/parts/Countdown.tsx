@@ -1,6 +1,5 @@
 import type { LobbyView } from "../protocol/generated/LobbyView";
 import { ModeIcon } from "./ModeIcon";
-import { Ticking } from "./Ticking";
 import { lobbyIcon, lobbyTitle } from "./modes";
 import { timeLeft } from "./time";
 
@@ -21,7 +20,7 @@ export function Countdown({ left, lobby }: { left: number; lobby: LobbyView | nu
           )}
         </span>
         <span role="timer" className="numbers countdown flex-none">
-          <Ticking text={timeLeft(left)} />
+          {timeLeft(left)}
         </span>
       </div>
       <div className="bar">

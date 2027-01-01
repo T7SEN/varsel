@@ -124,6 +124,22 @@ test("settings sends a test alert", async () => {
   expect(text()).toContain("Lock your phone to hear it the way you will in queue.");
 });
 
+test("an Android phone says that heat can hold alerts back", async () => {
+  const note = "A very warm phone can hold alerts back. Keep Varsel open until it cools down.";
+  await openSettings();
+  expect(text()).toContain(note);
+  // It doesn't come and go with the switch, which would move everything below it.
+  await tap("Alerts on this phone");
+  expect(text()).toContain(note);
+});
+
+test("an iPhone says nothing about heat", async () => {
+  bePhone("iphone", { installed: true });
+  await openSettings(true);
+  await waitFor(() => expect(alerts().getAttribute("aria-checked")).toBe("true"));
+  expect(text()).not.toContain("warm phone");
+});
+
 test("there's no test alert while alerts are off or the PC is away", async () => {
   await openSettings();
   expect(button("Send a test alert")?.disabled).toBe(true);

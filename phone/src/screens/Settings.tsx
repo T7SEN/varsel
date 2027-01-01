@@ -22,6 +22,7 @@ import { Sheet } from "../parts/Sheet";
 import { opens } from "../parts/guard";
 import { Add, Bell, Swap, Trash, Warning } from "../parts/icons";
 import { useGlide } from "../parts/useGlide";
+import { onIphone } from "../setup/platform";
 import { useTestAlert } from "../setup/useTestAlert";
 import { hasLive } from "../valley/live";
 import { allowTilt, tiltIsOn, turnOffTilt } from "../valley/tilt";
@@ -404,6 +405,12 @@ function Alerts({ onChange }: { onChange: () => void }) {
           />
         ))}
       </div>
+      {/* Android waits with them until the phone is cooler or unlocked. */}
+      {!onIphone() && (
+        <p className="alert-note">
+          A very warm phone can hold alerts back. Keep Varsel open until it cools down.
+        </p>
+      )}
       {problem && (
         <Card role="alert" icon={<Warning />} title={WHY[problem][0]}>
           {WHY[problem][1]}

@@ -79,7 +79,12 @@ const show = (phase: string, change: Partial<LeagueNow> = {}, more = {}) => {
 };
 const text = () => document.body.textContent;
 const pictures = () => [...document.querySelectorAll("img:not(.lane)")].map((one) => one.getAttribute("src"));
-const clock = () => screen.getByRole("timer").textContent;
+const clock = () => {
+  const timer = screen.getByRole("timer");
+  // Plain text, so its digits don't move.
+  expect(timer.querySelectorAll("i")).toHaveLength(0);
+  return timer.textContent;
+};
 
 test("a lobby shows who's in it, their lanes and the open spots", () => {
   show("lobby", { lobby });

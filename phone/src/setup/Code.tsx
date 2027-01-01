@@ -4,7 +4,6 @@ import { Button } from "../parts/Button";
 import { Card, Spinner } from "../parts/Card";
 import { Scene, Space, Title } from "../parts/Scene";
 import { Pc } from "../parts/Status";
-import { Ticking } from "../parts/Ticking";
 import { Warning } from "../parts/icons";
 import type { Identity } from "../wasm/varsel_wasm";
 import { PairError, pairByCode } from "./handshake";
@@ -122,7 +121,9 @@ export const Digits = ({ digits, onCancel }: { digits: string; onCancel: () => v
     <Title text="If they match, choose Approve on your PC.">Same digits on your PC?</Title>
     <Space />
     <p className="numbers digits">
-      <Ticking text={digits} />
+      {[...digits].map((digit, place) => (
+        <i key={`${place} ${digit}`}>{digit}</i>
+      ))}
     </p>
     <Space />
     <div className="grid gap-3">
