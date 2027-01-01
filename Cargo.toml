@@ -1,0 +1,75 @@
+[workspace]
+resolver = "3"
+members = ["app/src-tauri", "crates/varsel-core", "crates/varsel-fake-client", "crates/varsel-lcu", "crates/varsel-protocol", "crates/varsel-wasm", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "LicenseRef-PolyForm-Strict-1.0.0"
+publish = false
+
+[workspace.dependencies]
+varsel-core = { path = "crates/varsel-core" }
+varsel-fake-client = { path = "crates/varsel-fake-client" }
+varsel-lcu = { path = "crates/varsel-lcu" }
+varsel-protocol = { path = "crates/varsel-protocol" }
+
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc"] }
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
+base64 = "=0.23.1"
+curve25519-dalek = { version = "=5.1.1", default-features = false }
+data-encoding = "=2.11.1"
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["fast", "zeroize"] }
+flate2 = "=1.2.0"
+futures-util = { version = "=0.3.34", default-features = false, features = ["alloc", "sink", "std"] }
+getrandom = "=0.4.4"
+# Trace logs are left out of every build, because tungstenite writes the client's password there.
+log = { version = "=0.4.35", features = ["max_level_debug"] }
+p256 = { version = "=0.14.0", default-features = false, features = ["getrandom", "pkcs8"] }
+proptest = "=1.12.0"
+rqrr = { version = "=0.11.0", default-features = false }
+qrcode = { version = "=0.15.0", default-features = false }
+rcgen = { version = "=0.14.12", default-features = false, features = ["aws_lc_rs"] }
+reqwest = { version = "=0.13.5", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "=0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-platform-verifier = "=0.7.1"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = { version = "=0.11.3", default-features = false }
+snow = { version = "=0.10.3", default-features = false, features = ["std", "use-blake2", "use-chacha20poly1305", "use-curve25519", "use-getrandom"] }
+tauri = "=2.13.1"
+tauri-build = "=2.8.1"
+tauri-plugin-notification = "=2.8.1"
+tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-updater = { version = "=2.14.1", default-features = false, features = ["rustls-tls", "system-proxy"] }
+tempfile = "=3.27.0"
+thiserror = "=2.0.27"
+tokio = { version = "=1.55.1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
+ts-rs = { version = "=12.0.1", features = ["no-serde-warnings"] }
+wasm-bindgen = "=0.2.131"
+wasm-bindgen-test = "=0.3.81"
+web-push-native = { version = "=0.6.0", default-features = false }
+windows-core = "=0.62.2"
+windows-registry = "=0.101.0"
+windows-sys = "=0.101.0"
+webview2-com = "=0.39.1"
+
+[workspace.lints.clippy]
+expect_used = "deny"
+panic = "deny"
+unwrap_used = "deny"
+
+# Hashing a typed code is slow on purpose. Without this it takes seconds in tests.
+[profile.dev.package]
+argon2.opt-level = 3
+blake2.opt-level = 3
+
+# Takes longer to build, and is smaller. Crashes have to keep unwinding, because Varsel writes them
+# down and starts again.
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

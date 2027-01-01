@@ -1,0 +1,13 @@
+The lane icons (Top, Jungle, Mid, Bot, Support, Fill and "not picked") are from the
+League of Legends client, copied through CommunityDragon:
+https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-parties/global/default/
+
+The pictures of profiles, champions, skins, spells and runes aren't part of Varsel. It loads
+them from Riot's Data Dragon:
+https://ddragon.leagueoflegends.com
+
+All of them belong to Riot Games, Inc. Varsel's own license doesn't cover them.
+
+Varsel isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games
+or anyone officially involved in producing or managing Riot Games properties. Riot Games, and
+all associated properties are trademarks or registered trademarks of Riot Games, Inc.

@@ -1,0 +1,120 @@
+name: Release
+
+# Builds a draft. Nobody gets it until the maintainer publishes it on GitHub.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+
+  # Runs code from hundreds of packages, so it gets neither the signing key nor write access.
+  installer:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      VARSEL_SITE: ${{ vars.VARSEL_SITE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+      - name: Check the version and the address
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages.Where({ $_.name -eq "varsel" }).version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, but Varsel's version is $version." }
+          node app/ui/notes.mjs $version
+          if ($LASTEXITCODE) { throw "The release page has nothing to say about $version." }
+          if ($env:VARSEL_SITE -notlike "https://*") { throw "VARSEL_SITE has to be Varsel's web address." }
+      # An installed Varsel only trusts the keys it came with, so a test key would stay there for good.
+      - name: Check that no test key is left
+        run: |
+          $test = @{
+            "app/src-tauri/tauri.conf.json" = "UlhjbXV1OSt3aEFLd0hiTDgvSkFsVWVN"
+            "crates/varsel-core/src/patch.rs" = "252, 50, 88, 24, 174, 195, 149, 210"
+            "relay/public/config.json" = "BP_bxdFUTRE8QMJCtFwnCQBAjKqppyYanlyJ5XXn0LvJ"
+          }
+          foreach ($file in $test.Keys) {
+            if (Select-String -LiteralPath $file -SimpleMatch $test[$file] -Quiet) { throw "$file still has the test key." }
+          }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter varsel-ui release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+
+  draft:
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 15
+    # Holds the signing key. In the repository's settings, it has to ask the maintainer first and
+    # allow only tags that start with "v".
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: release
+      - name: Sign the installer
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $setup = Convert-Path "release/Varsel_${version}_x64-setup.exe"
+          pnpm --filter varsel-ui exec tauri signer sign --app-version $version $setup
+          if ($LASTEXITCODE) { throw "The installer couldn't be signed." }
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      # An installed Varsel only takes updates signed with the key it knows. With the wrong one,
+      # everybody would be stuck on this version.
+      - name: Check the signature's key
+        run: |
+          function Get-KeyId($text) {
+            $lines = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($text.Trim())) -split "`n"
+            [Convert]::ToHexString([Convert]::FromBase64String($lines[1].Trim())[2..9])
+          }
+          $known = (Get-Content app/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).plugins.updater.pubkey
+          $signature = Get-Content release/*.sig -Raw
+          if ((Get-KeyId $known) -ne (Get-KeyId $signature)) { throw "The installer isn't signed with the key in tauri.conf.json." }
+      - name: Write the list of files
+        run: |
+          $setup = Get-Item release/*-setup.exe
+          $list = @{
+            version = $env:GITHUB_REF_NAME.Substring(1)
+            pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            platforms = @{
+              "windows-x86_64" = @{
+                signature = (Get-Content "$setup.sig" -Raw).Trim()
+                url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/$($setup.Name)"
+              }
+            }
+          } | ConvertTo-Json -Depth 4
+          Set-Content release/latest.json "$list`n" -NoNewline
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          Set-Content release/SHA256SUMS "$hash  $($setup.Name)`n" -NoNewline
+          Remove-Item "$setup.sig"
+      - name: Make the draft
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          node app/ui/notes.mjs $version > notes.md
+          if ($LASTEXITCODE) { throw "The release page has nothing to say about $version." }
+          gh release create $env:GITHUB_REF_NAME (Get-Item release/*) --draft --verify-tag --title "Varsel $version" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

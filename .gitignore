@@ -1,0 +1,8 @@
+node_modules
+target
+dist
+*.tsbuildinfo
+.wrangler
+.dev.vars
+*.key
+app/src-tauri/gen

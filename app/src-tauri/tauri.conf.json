@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Varsel",
+  "identifier": "com.t7sen.varsel",
+  "build": {
+    "devUrl": "http://127.0.0.1:5174",
+    "frontendDist": "../ui/dist",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: https://ddragon.leagueoflegends.com; style-src 'self'; connect-src ipc: http://ipc.localhost; frame-src 'none'; object-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "publisher": "T7SEN",
+    "shortDescription": "Run your League lobby and queue from your phone",
+    "copyright": "Copyright (C) 2026 T7SEN",
+    "licenseFile": "../../LICENSE",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI5QjY2NkIwRDI2REI3M0IKUldRN3QyM1NzR2EyS2NtM1lZby9QbVN5UGcvdERYd1AxVWFTVGMwekt0aWg2NmlxMmRXWkFJZVgK",
+      "endpoints": ["https://github.com/T7SEN/varsel/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

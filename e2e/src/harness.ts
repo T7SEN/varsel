@@ -1,0 +1,268 @@
+// Everything between a tap on the phone and League, all of it real except League itself.
+
+import { type Page, test as base, expect } from "@playwright/test";
+import { Door } from "./faults";
+import { APP, League, Pc, Relay } from "./programs";
+
+export { expect };
+
+const PHASE = "/lol-gameflow/v1/gameflow-phase";
+const LOBBY = "/lol-lobby/v2/lobby";
+const SEARCH = "/lol-matchmaking/v1/search";
+const CHECK = "/lol-matchmaking/v1/ready-check";
+
+export const START = "POST /lol-lobby/v2/lobby/matchmaking/search";
+export const CANCEL = "DELETE /lol-lobby/v2/lobby/matchmaking/search";
+export const ACCEPT = "POST /lol-matchmaking/v1/ready-check/accept";
+export const DECLINE = "POST /lol-matchmaking/v1/ready-check/decline";
+
+/** League counts up to this second, and the match is over with the next one. */
+const LAST_SECOND = 12;
+
+const LANES = { firstPositionPreference: "MIDDLE", secondPositionPreference: "TOP" };
+const LOBBY_BODY = {
+  canStartActivity: true,
+  gameConfig: { isCustom: false, queueId: 420, showPositionSelector: true },
+  localMember: { ...LANES, allowedStartActivity: true, isLeader: true, puuid: "me" },
+  members: [{ ...LANES, isLeader: true, puuid: "me", summonerId: 1, summonerName: "" }],
+  partyType: "closed",
+  restrictions: [],
+};
+
+export type Answer = "None" | "Accepted" | "Declined";
+
+/**
+ * League as a player sees it. It moves the way the recordings of the real client show, except
+ * that a test can end a match early.
+ */
+export class Game {
+  /** What League knows about the match that was found last. */
+  answer: Answer = "None";
+  /** Every answer that League took. */
+  readonly answers: { match: number; answer: Answer; at: number }[] = [];
+  /** How many matches were found. */
+  match = 0;
+  /** How long League takes to do what it's told. Null if it never does. */
+  reaction: number | null = 120;
+  private phase = "";
+  private second = 0;
+  private timer: ReturnType<typeof setInterval> | undefined;
+
+  constructor(readonly league: League) {
+    league.onCall = ({ call }) => {
+      if (this.reaction === null) return;
+      const { phase, match } = this;
+      setTimeout(() => {
+        // Whatever this was for is over.
+        if (phase !== this.phase || match !== this.match) return;
+        if (call === START && phase === "Lobby") this.queue();
+        // With a match found, League refuses to cancel.
+        if (call === CANCEL && phase === "Matchmaking") this.lobby();
+        if (phase !== "ReadyCheck" || this.answer !== "None") return;
+        if (call === ACCEPT) this.answered("Accepted");
+        if (call === DECLINE) this.answered("Declined");
+      }, this.reaction);
+    };
+    league.push(LOBBY, LOBBY_BODY);
+    this.lobby();
+  }
+
+  lobby() {
+    this.enter("Lobby");
+    this.stopCheck();
+    this.league.push(SEARCH, null);
+  }
+
+  /** The player left it, or someone kicked them. */
+  noLobby() {
+    this.enter("None");
+    this.league.push(LOBBY, null);
+  }
+
+  /** Even when a match falls through because someone else didn't accept. */
+  queue() {
+    this.stopCheck();
+    this.league.push(SEARCH, { errors: [], estimatedQueueTime: 88, timeInQueue: 0 });
+    this.enter("Matchmaking");
+  }
+
+  /** `passed` is how many seconds of the time to answer are gone already. */
+  matchFound(passed = 0) {
+    this.stopCheck();
+    this.match += 1;
+    this.answer = "None";
+    this.second = passed;
+    this.enter("ReadyCheck");
+    this.tell();
+    this.timer = setInterval(() => {
+      this.second += 1;
+      if (this.second <= LAST_SECOND) this.tell();
+      else if (this.answer === "Accepted") this.queue();
+      else this.lobby();
+    }, 1000);
+  }
+
+  /** On the PC, or because the phone asked for it. */
+  answered(answer: Answer) {
+    this.answer = answer;
+    this.answers.push({ match: this.match, answer, at: Date.now() });
+    this.tell();
+  }
+
+  /** Everyone accepted. */
+  champSelect() {
+    this.tell("EveryoneReady");
+    this.stopCheck();
+    this.enter("ChampSelect");
+  }
+
+  private enter(phase: string) {
+    this.phase = phase;
+    this.league.push(PHASE, phase);
+  }
+
+  private tell(state = "InProgress") {
+    const { answer, second } = this;
+    this.league.push(CHECK, { playerResponse: answer, state, timer: second });
+  }
+
+  stopCheck() {
+    if (!this.timer) return;
+    clearInterval(this.timer);
+    this.timer = undefined;
+    this.league.push(CHECK, null);
+  }
+
+  /** Everything that League was asked to do. */
+  calls(): string[] {
+    return this.league.calls.map(({ call }) => call);
+  }
+}
+
+/** The phone's screen. */
+export class Phone {
+  constructor(readonly page: Page) {}
+
+  button(name: string) {
+    return this.page.getByRole("button", { name, exact: true });
+  }
+
+  /**
+   * As a person would. For half a second, a button that just came up ignores touches, because they
+   * may be for what was there before. Only Accept works right away.
+   */
+  async tap(name: string) {
+    await expect(this.button(name)).toBeEnabled();
+    await this.page.waitForTimeout(600);
+    await this.button(name).click();
+  }
+
+  title(name: string) {
+    return this.page.getByRole("heading", { level: 1, name });
+  }
+
+  /** A sheet that came up over the screen. */
+  sheet(name: string) {
+    return this.page.getByRole("dialog", { name, exact: true });
+  }
+
+  get accepted() {
+    return this.page.getByRole("status").filter({ hasText: "Accepted" });
+  }
+
+  /** Next to the buttons, when a tap didn't work or nobody knows whether it did. */
+  get unsure() {
+    return this.page.getByRole("alert").filter({ hasText: "League hasn't confirmed" });
+  }
+
+  get lostBar() {
+    return this.page.getByRole("alert").filter({ hasText: "Lost connection" });
+  }
+
+  /** As if the player locked the phone, or picked it up again. */
+  async look(at: "visible" | "hidden") {
+    await this.page.evaluate((at) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: at });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, at);
+  }
+}
+
+interface Desk {
+  /** Where the relay is. Most tests share one. */
+  relay: () => string;
+  game: Game;
+  /** The PC's side of the relay. */
+  pcSide: Door;
+  /** The phone's side of the relay. */
+  phoneSide: Door;
+  phone: Phone;
+}
+
+export const test = base.extend<Desk>({
+  relay: async ({}, use) => {
+    const { VARSEL_RELAY = "" } = process.env;
+    await use(() => VARSEL_RELAY);
+  },
+  game: async ({}, use) => {
+    const league = await League.start();
+    const game = new Game(league);
+    await use(game);
+    game.stopCheck();
+    await league.stop();
+  },
+  pcSide: async ({ relay }, use) => {
+    const door = await Door.open({ relay });
+    await use(door);
+    door.close();
+  },
+  phoneSide: async ({ relay }, use) => {
+    const door = await Door.open({ relay, app: APP });
+    await use(door);
+    door.close();
+  },
+  phone: async ({ page, game, pcSide, phoneSide }, use) => {
+    const pc = await Pc.start(pcSide.url, game.league);
+    const blocked: string[] = [];
+    page.on("console", (message) => {
+      if (/content.security.policy/i.test(message.text())) blocked.push(message.text());
+    });
+    try {
+      await page.addInitScript(() => localStorage.setItem("asked", "yes"));
+      const link = pc.invites.at(-1) ?? "";
+      await page.goto(`${phoneSide.url}/app${link.slice(link.indexOf("#"))}`);
+      const phone = new Phone(page);
+      await expect(phone.button("Find match")).toBeEnabled({ timeout: 15_000 });
+      await use(phone);
+      expect(blocked, "the page needs something its rules don't allow").toEqual([]);
+    } finally {
+      pc.stop();
+    }
+  },
+});
+
+/** For a test that restarts its relay. The others share theirs, and wouldn't like that. */
+export const testWithOwnRelay = test.extend<{ own: Relay }>({
+  own: async ({}, use) => {
+    const relay = await Relay.start();
+    await use(relay);
+    relay.stop();
+  },
+  relay: async ({ own }, use) => use(() => own.url),
+});
+
+/** Nobody has checked this League version, so the player has to turn picking on. */
+export async function turnOn(phone: Phone) {
+  const { page } = phone;
+  await expect(page.getByText("You'll need your PC for champion select.")).toBeVisible();
+  await phone.tap("Settings");
+  // Settings ignores touches for its first half second, like every screen that a tap opens.
+  await page.waitForTimeout(600);
+  await page.getByRole("switch", { name: "Use it on this patch" }).click();
+  await expect(page.getByText("you could get a dodge penalty")).toBeVisible();
+  await phone.tap("Turn on");
+  await expect(page.getByRole("switch", { name: "Use it on this patch" })).toBeChecked();
+  await expect(phone.sheet("Use it on this patch?")).toBeHidden();
+  await phone.button("Back").click();
+  await expect(page.getByText("You'll need your PC for champion select.")).toBeHidden();
+}

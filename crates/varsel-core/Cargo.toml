@@ -1,0 +1,32 @@
+[package]
+name = "varsel-core"
+description = "Turns what League says into what the phone shows"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+data-encoding.workspace = true
+ed25519-dalek.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+varsel-lcu.workspace = true
+varsel-protocol.workspace = true
+web-push-native.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+proptest.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+varsel-fake-client.workspace = true

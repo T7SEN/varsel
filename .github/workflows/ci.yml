@@ -1,0 +1,67 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # A release runs these first.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  pc:
+    name: PC app
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: pnpm
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter varsel-ui test
+      # The program has the built window inside.
+      - run: pnpm --filter varsel-ui build
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo test --workspace --all-features --locked
+      # The tests write the message types for the web apps, and those are part of the project.
+      - run: |
+          $changed = git status --porcelain
+          if ($changed) { throw "Not committed: $changed" }
+
+  web:
+    name: Phone app, site and relay
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: pnpm
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo install wasm-pack --version 0.15.2 --locked
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter varsel-relay test
+      - run: pnpm --filter varsel-phone test
+      - run: pnpm --filter varsel-phone exec playwright install chromium webkit
+      - run: pnpm --filter varsel-phone e2e
+      # The other tests of the site measure how it scrolls, and that needs a graphics card.
+      - run: pnpm --filter varsel-site test door content privacy
+      # The end-to-end tests run the PC app too.
+      - run: pnpm --filter varsel-ui build
+      - run: pnpm --filter varsel-e2e test

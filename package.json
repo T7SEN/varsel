@@ -1,0 +1,10 @@
+{
+  "name": "varsel",
+  "private": true,
+  "license": "LicenseRef-PolyForm-Strict-1.0.0",
+  "type": "module",
+  "engines": {
+    "node": "26.15.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

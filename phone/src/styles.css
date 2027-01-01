@@ -1,0 +1,5101 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "./motion.css" layer(components);
+
+/* Sizes are in rem, so they follow the text size the player set on the phone. */
+
+@theme {
+  --font-sans: "Archivo Variable", "Segoe UI", system-ui, sans-serif;
+  --color-night: #050b14;
+  --color-text: #f4f7fa;
+  --color-soft: #c6d8dd;
+  --color-lead: #d3e2e6;
+  --color-note: #d2dfe2;
+  --color-gold: #ffd08a;
+  --color-teal: #7deee0;
+  --color-teal-soft: #9fe9e2;
+  --color-red: #ff7a66;
+  --color-danger: #ffb3a5;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background: var(--color-night);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  /* Nothing scrolls behind an open sheet. */
+  :root:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-text);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* A screen on its way in would make the page wider or taller for a moment. */
+  #root {
+    overflow: clip;
+  }
+
+  .screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-width: 30rem;
+    min-height: 100dvh;
+    margin-inline: auto;
+    padding: max(44px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  }
+
+  /* The valley: its picture with a dark cover, and the live one over both. */
+
+  .valley {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+
+    > * {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    > canvas {
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      visibility: visible;
+    }
+
+    /* It has its own cover, and once it's all there nobody sees the rest. */
+    &[data-live] > canvas {
+      opacity: 1;
+      transition: opacity 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+    }
+
+    &[data-live] > .art,
+    &[data-live] > .cover {
+      visibility: hidden;
+      animation: none;
+      transition: visibility 0s 0.9s;
+    }
+  }
+
+  .cover {
+    z-index: 2;
+    transition:
+      opacity 0.9s cubic-bezier(0.45, 0, 0.25, 1),
+      visibility 0.9s;
+
+    &.on {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  .art {
+    background: center / cover;
+    animation: drift 24s ease-in-out infinite alternate;
+    /* The last one stays behind the new one until that's all there. */
+    transition:
+      opacity 0s 0.9s,
+      visibility 0s 0.9s;
+
+    &.on {
+      z-index: 1;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+    }
+  }
+
+  /* The line at the top. */
+
+  .top {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 16px;
+    min-height: 44px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-stretch: 115%;
+  }
+
+  .link-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: min(0.8125rem, 4.6vw);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* What comes below the title pushes nothing else, unless there's no room left. */
+  .space {
+    flex: 1;
+    min-height: 14px;
+  }
+
+  /* Text. The width in vw stops the largest text from leaving the screen. */
+
+  .wide {
+    font-stretch: 118%;
+    letter-spacing: -0.01em;
+  }
+
+  .title {
+    font-size: min(1.625rem, 11vw);
+    font-weight: 800;
+    font-stretch: 118%;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .title-line {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .title-match {
+    font-size: min(2.375rem, 11.6vw);
+    text-shadow: 0 2px 16px rgb(40 16 4 / 0.5);
+  }
+
+  .lead {
+    padding-top: 6px;
+    color: var(--color-lead);
+    font-size: 0.875rem;
+    text-wrap: balance;
+  }
+
+  .numbers {
+    font-stretch: 118%;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .queue-timer {
+    margin: 2px 0 0 -3px;
+    font-size: min(4.25rem, 24vw);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-shadow: 0 2px 14px rgb(2 14 22 / 0.55);
+
+    &[data-long] {
+      font-size: min(3.5rem, 18vw);
+    }
+  }
+
+  .estimate {
+    padding-top: 8px;
+    color: var(--color-lead);
+    font-size: 0.90625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .countdown-line {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+
+  .countdown {
+    margin-right: 3px;
+    font-size: min(3.75rem, 20vw);
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    /* The beam shines right behind it, so each digit also has a dark edge. */
+    text-shadow:
+      0 0 7px rgb(40 10 0 / 0.65),
+      0 2px 14px rgb(40 16 4 / 0.5);
+  }
+
+  .countdown-mode {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding-bottom: 3px;
+    font-size: min(1rem, 5.5vw);
+    font-weight: 650;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px 10px rgb(40 14 0 / 0.75);
+
+    > svg {
+      flex: none;
+    }
+  }
+
+  /* Below the buttons of a match. It's there without words too, so nothing above it moves. */
+  .under {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    margin-bottom: -12px;
+    font-size: 0.84375rem;
+  }
+
+  .reconnecting {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 0.84375rem;
+    font-weight: 600;
+
+    > .spinner {
+      width: 16px;
+      height: 16px;
+      border-width: 2px;
+    }
+  }
+
+  .note {
+    color: #f3e3d2;
+    font-size: 0.8125rem;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* The first screen on a new phone: one question with two large answers. */
+
+  .corner-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .ask {
+    margin: 0 2px 12px;
+    font-size: min(1.1875rem, 8vw);
+    font-weight: 750;
+    font-stretch: 112%;
+    line-height: 1.25;
+  }
+
+  .answer {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    min-height: 82px;
+    padding: 12px 16px 12px 18px;
+    border-radius: 24px;
+    text-align: left;
+    background: rgb(5 22 30 / 0.72);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.18);
+    backdrop-filter: blur(20px) saturate(1.25);
+
+    > svg:first-child {
+      color: var(--color-gold);
+    }
+
+    > svg:last-child {
+      opacity: 0.7;
+    }
+
+    &:active {
+      scale: 0.97;
+      transition-duration: 0.08s;
+    }
+  }
+
+  .answer-words {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    > b {
+      display: block;
+      font-size: 1rem;
+      font-weight: 750;
+      font-stretch: 108%;
+      line-height: 1.3;
+    }
+
+    > small {
+      display: grid;
+      color: var(--color-soft);
+      font-size: 0.8125rem;
+      line-height: 1.36;
+      text-wrap: balance;
+
+      > * {
+        grid-area: 1 / 1;
+      }
+    }
+  }
+
+  .answer-yes {
+    color: #04211f;
+    background: linear-gradient(100deg, #e9fffb, #7deee0 60%, #4fdccf);
+    box-shadow: 0 10px 34px rgb(70 232 214 / 0.28);
+    backdrop-filter: none;
+
+    > svg:first-child {
+      color: inherit;
+    }
+
+    small {
+      color: #0d4644;
+    }
+  }
+
+  /* Cards and lists. */
+
+  .glass,
+  .card,
+  .list {
+    background: rgb(5 22 30 / 0.74);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.15);
+    backdrop-filter: blur(20px) saturate(1.25);
+  }
+
+  .glass,
+  .list {
+    overflow: hidden;
+    border-radius: 18px;
+  }
+
+  .glass-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px 0;
+    font-size: 0.8125rem;
+
+    > h2 {
+      color: var(--color-gold);
+      font-weight: 650;
+    }
+
+    > small {
+      color: var(--color-soft);
+      font-size: 0.8125rem;
+    }
+  }
+
+  .glass-head-tall {
+    min-height: 44px;
+    padding: 0 4px 0 16px;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 16px;
+    border-radius: 18px;
+
+    > svg {
+      width: 22px;
+      height: 22px;
+      color: var(--color-gold);
+    }
+  }
+
+  /* With very large text, a button next to them goes below. */
+  .card:has(> .card-words) {
+    flex-wrap: wrap;
+  }
+
+  .card-words {
+    flex: 1 1 5.5rem;
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  .card-title {
+    overflow-wrap: anywhere;
+    font-size: 0.90625rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .card-text {
+    overflow-wrap: anywhere;
+    padding-top: 1px;
+    color: var(--color-soft);
+    font-size: 0.78125rem;
+    line-height: 1.36;
+  }
+
+  /* What Varsel waits for, or the game that's running. */
+  .status {
+    gap: 14px;
+    min-height: 68px;
+    padding: 11px 18px 11px 14px;
+
+    .card-title,
+    .card-text {
+      display: block;
+    }
+
+    > .face {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+    }
+
+    > .spinner {
+      width: 20px;
+      height: 20px;
+      border-width: 2px;
+    }
+  }
+
+  .status-ring {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    color: var(--accent);
+    background: rgb(200 240 240 / 0.09);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.18);
+
+    .screen-lost & {
+      color: #ffb3a5;
+    }
+  }
+
+  .status-time {
+    font-size: min(1.75rem, 11vw);
+  }
+
+  .status-length {
+    color: #d3e2e6;
+    font-size: min(1.125rem, 8vw);
+    letter-spacing: -0.02em;
+  }
+
+  .card-warning {
+    background: rgb(52 30 8 / 0.82);
+    box-shadow: inset 0 0 0 1px rgb(255 208 138 / 0.42);
+  }
+
+  .card-alerts {
+    gap: 12px;
+    min-height: 64px;
+    padding: 9px 6px 9px 16px;
+
+    > .spinner {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .card-buttons {
+    display: flex;
+    flex: none;
+    margin-left: auto;
+  }
+
+  /* Next to other words. It's taller for the finger than it looks. */
+  .small-button {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+
+    > span {
+      padding: 7px 15px;
+      border-radius: 17px;
+      background: rgb(125 238 224 / 0.12);
+      box-shadow: inset 0 0 0 1px rgb(125 238 224 / 0.45);
+      color: var(--color-teal);
+      font-size: 0.84375rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  .list > li + li {
+    box-shadow: inset 0 1px rgb(200 240 240 / 0.12);
+  }
+
+  /* A name with something smaller below it. */
+  .row-words {
+    flex: 1;
+    min-width: 0;
+
+    > b {
+      display: block;
+      overflow: hidden;
+      font-size: 0.90625rem;
+      font-weight: 650;
+      line-height: 1.31;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > small {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 5px;
+      overflow-wrap: anywhere;
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+      line-height: 1.32;
+    }
+
+    > .whole {
+      display: block;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 54px;
+    padding: 6px 16px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+
+    > b {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    & + & {
+      box-shadow: inset 0 1px 0 rgb(200 240 240 / 0.12);
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+      border-radius: 16px;
+    }
+
+    &:disabled {
+      cursor: default;
+
+      &:not([role="switch"]) {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  /* On the match screen, this goes above the countdown. The buttons stay where they are. */
+  .problem {
+    order: -1;
+    margin-bottom: 16px;
+
+    .grid > & {
+      order: 0;
+      margin-bottom: 0;
+    }
+  }
+
+  /* The lobby. */
+
+  .picture,
+  .tile-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
+    border-radius: 13px;
+    color: var(--color-teal-soft);
+    background: rgb(125 238 224 / 0.14);
+  }
+
+  .tile-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    color: var(--color-teal);
+    background: rgb(125 238 224 / 0.12);
+  }
+
+  /* The mode, with its buttons on the right. */
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+
+    > h1 {
+      flex: 1;
+      min-width: 0;
+
+      /* There are two buttons next to it. */
+      font-size: min(1.625rem, 7.2vw);
+    }
+
+    > .round + .round {
+      margin-left: -6px;
+    }
+
+    > .round:last-child {
+      margin-right: -3px;
+    }
+  }
+
+  .title-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    min-height: 44px;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-wrap: inherit;
+    border-radius: 12px;
+
+    > .words {
+      min-width: 0;
+    }
+
+    > svg {
+      transition: translate 0.2s var(--spring);
+    }
+
+    &:active > svg {
+      translate: 0 3px;
+    }
+  }
+
+  /* What has something to say, between the title and the rest. */
+  .news {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+
+    /* Copies on their way out take no room, and neither does an empty line. */
+    &:has(> :not([data-ghost])) {
+      padding-top: 12px;
+    }
+  }
+
+  /* Everyone's seats. */
+  .members {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    row-gap: 12px;
+    padding: 14px 6px 12px;
+
+    > li {
+      flex: none;
+      width: 20%;
+      min-width: 0;
+    }
+  }
+
+  .member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+    border-radius: 14px;
+
+    .members[data-lanes] & {
+      min-height: 92px;
+    }
+
+    .picture {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+    }
+
+    > b,
+    > small {
+      display: block;
+      max-width: 100%;
+      padding-inline: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > b {
+      margin-top: 6px;
+      font-size: min(0.78125rem, 4vw);
+      font-weight: 650;
+      line-height: 1.36;
+    }
+
+    > small {
+      color: var(--color-soft);
+      font-size: min(0.75rem, 3.8vw);
+      line-height: 1.4;
+    }
+
+    > .lane-icons {
+      margin-top: 3px;
+    }
+  }
+
+  .member-waits {
+    > .picture {
+      filter: saturate(0.2) brightness(0.6);
+    }
+
+    > b {
+      color: var(--color-soft);
+    }
+  }
+
+  .member-add {
+    > .picture {
+      color: #04211f;
+      background: #ebfffb;
+    }
+
+    > b {
+      color: #9ff3e8;
+    }
+  }
+
+  .picture.member-free {
+    border: 1.5px dashed rgb(200 240 240 / 0.32);
+    background: none;
+  }
+
+  .crown {
+    position: absolute;
+    top: -8px;
+    right: -7px;
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 11px;
+    color: var(--color-gold);
+    background: #0a2029;
+    box-shadow: 0 0 0 1.5px rgb(255 208 138 / 0.6);
+  }
+
+  .lane-icons {
+    display: flex;
+    gap: 4px;
+
+    > img {
+      width: 16px;
+      height: 16px;
+    }
+
+    .sheet-head & {
+      gap: 6px;
+      padding-top: 4px;
+
+      > img {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+
+  .lane-word {
+    white-space: pre;
+
+    > img {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin: -2px 4px 0 0;
+      vertical-align: middle;
+    }
+  }
+
+  /* A friend, or someone who was invited. */
+  .player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 8px 6px 11px;
+    text-align: left;
+
+    > .picture {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+    }
+
+    > .waits {
+      display: grid;
+      place-items: center;
+      width: 44px;
+    }
+  }
+
+  .player-gray {
+    > .picture {
+      filter: saturate(0.25) brightness(0.65);
+    }
+
+    b {
+      color: var(--color-soft);
+    }
+  }
+
+  .light {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+  }
+
+  .light-on {
+    background: #3df0c4;
+  }
+
+  .light-away {
+    background: var(--color-gold);
+  }
+
+  .light-off {
+    box-shadow: inset 0 0 0 1.5px #8ea4ab;
+  }
+
+  .open-lobby {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 14px 6px 11px;
+    border-radius: 18px;
+    text-align: left;
+    background: rgb(200 240 240 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.12);
+  }
+
+  .empty {
+    display: grid;
+    justify-items: center;
+    padding: 26px 20px 10px;
+    text-align: center;
+    text-wrap: balance;
+
+    > b {
+      padding-top: 10px;
+      font-size: 0.90625rem;
+      font-weight: 650;
+    }
+
+    > small {
+      padding-top: 2px;
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+    }
+  }
+
+  /* Someone's invite. */
+  .invite {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 8px 9px 8px 13px;
+
+    & + & {
+      box-shadow: inset 0 1px rgb(200 240 240 / 0.12);
+    }
+
+    .round + .round {
+      margin-left: -5px;
+    }
+  }
+
+  .invite-only {
+    min-height: 70px;
+    padding-right: 16px;
+
+    b {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .invite-note {
+    padding: 0 16px 13px;
+    color: var(--color-soft);
+    font-size: 0.78125rem;
+    line-height: 1.4;
+  }
+
+  /* A favorite. */
+  .favorite {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 58px;
+    padding: 6px 14px 6px 16px;
+    text-align: left;
+    box-shadow: inset 0 1px rgb(200 240 240 / 0.12);
+
+    b {
+      font-size: 0.9375rem;
+      line-height: 1.27;
+    }
+
+    &:disabled {
+      cursor: default;
+
+      &:not([data-sending]) {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  .favorite-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+  }
+
+  /* The card in the queue. */
+  .queue-head {
+    min-height: 48px;
+    padding: 6px 16px 6px 13px;
+
+    > h2 {
+      flex: 1;
+      min-width: 0;
+      color: var(--color-text);
+      font-size: 0.90625rem;
+      overflow-wrap: anywhere;
+    }
+
+    ~ * {
+      box-shadow: inset 0 1px rgb(200 240 240 / 0.12);
+    }
+  }
+
+  .queue-members {
+    padding: 14px 10px 13px;
+
+    .member {
+      min-height: 0 !important;
+    }
+  }
+
+  .queue-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+
+    > li + li {
+      box-shadow: inset 1px 0 rgb(200 240 240 / 0.12);
+    }
+  }
+
+  .queue-pick {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 70px;
+    padding: 8px 13px;
+
+    > .face {
+      width: 42px;
+      height: 42px;
+      border-radius: 21px;
+    }
+  }
+
+  .search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 4px 0 15px;
+    border-radius: 23px;
+    background: rgb(2 12 18 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.22);
+
+    &:focus-within {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    > input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      /* Safari zooms in on anything smaller. */
+      font-size: 1rem;
+      outline: none;
+
+      &::placeholder {
+        color: #a9bcc2;
+        opacity: 1;
+      }
+
+      &::-webkit-search-cancel-button {
+        display: none;
+      }
+    }
+
+    > .icon-button {
+      color: var(--color-soft);
+    }
+  }
+
+  /* Settings, and the pages that open from there. */
+  .settings {
+    display: grid;
+    flex: none;
+
+    > .section-head:not(:first-child) {
+      margin-top: 6px;
+    }
+
+    > .card {
+      margin-top: 10px;
+      backdrop-filter: none;
+    }
+
+    > .list,
+    > .card {
+      background: rgb(9 32 41 / 0.62);
+      box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.13);
+      backdrop-filter: none;
+
+      .sheet & {
+        background: rgb(200 240 240 / 0.06);
+      }
+    }
+
+    > .list + .list {
+      margin-top: 10px;
+    }
+
+    > .last {
+      margin-top: 14px;
+    }
+
+    .row {
+      gap: 12px;
+      min-height: 48px;
+      padding: 5px 14px;
+
+      > svg:last-child {
+        flex: none;
+        color: var(--color-soft);
+      }
+
+      small {
+        font-weight: 400;
+      }
+
+      &:has(small) {
+        min-height: 54px;
+      }
+
+      &:disabled {
+        opacity: 0.45;
+      }
+    }
+
+    .row-pc:has(small) {
+      min-height: 58px;
+      padding-right: 5px;
+    }
+  }
+
+  /* Only the name of a PC can be too long. */
+  button.row > .row-words > b {
+    white-space: normal;
+  }
+
+  .row-sub > .row-words > b {
+    padding-left: 12px;
+    color: #dbe8eb;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .row-icons {
+    display: flex;
+    flex: none;
+    color: #dbe8eb;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding-left: 2px;
+    color: var(--color-gold);
+    font-size: 0.8125rem;
+    font-weight: 650;
+  }
+
+  .section-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    margin-block: -2px;
+    padding-inline: 6px;
+    border-radius: 12px;
+    color: var(--color-teal);
+
+    &:disabled {
+      cursor: default;
+      color: var(--color-soft);
+    }
+  }
+
+  /* Over the bottom of the page, so nothing in it moves. */
+  .toast {
+    position: fixed;
+    inset: auto 0 max(24px, env(safe-area-inset-bottom));
+    z-index: 5;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding-inline: max(20px, env(safe-area-inset-right));
+    pointer-events: none;
+
+    > .card {
+      background: rgb(8 36 44 / 0.97);
+      box-shadow:
+        inset 0 0 0 1px rgb(200 240 240 / 0.15),
+        0 12px 30px rgb(0 8 12 / 0.4);
+    }
+
+    > .card > svg {
+      color: var(--color-teal);
+    }
+  }
+
+  .about {
+    margin-top: 14px;
+    padding: 4px 16px 15px;
+
+    h2 {
+      padding: 12px 0 3px;
+      color: var(--color-gold);
+      font-size: 0.8125rem;
+      font-weight: 650;
+    }
+
+    p {
+      color: #d9e6e9;
+      font-size: 0.8125rem;
+      line-height: 1.42;
+      text-wrap: pretty;
+    }
+  }
+
+  .news {
+    font-size: 0.875rem;
+    line-height: 1.4;
+
+    & + & {
+      padding-top: 18px;
+    }
+
+    h3 {
+      padding-bottom: 6px;
+      color: var(--color-gold);
+      font-size: 0.8125rem;
+      font-weight: 650;
+    }
+
+    li {
+      padding: 4px 0 4px 16px;
+      background: radial-gradient(circle, var(--color-teal) 2.5px, transparent 3px) 0 0.45rem / 6px
+        0.9rem no-repeat;
+    }
+  }
+
+  /* Reporting a problem. */
+  .words-box {
+    display: block;
+    width: 100%;
+    height: 172px;
+    padding: 13px 15px;
+    border-radius: 18px;
+    /* Safari zooms in on anything smaller. */
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.38;
+    resize: none;
+    background: rgb(2 14 20 / 0.6);
+    box-shadow: inset 0 0 0 1.5px rgb(200 240 240 / 0.24);
+    outline: none;
+    user-select: text;
+
+    &:focus {
+      box-shadow: inset 0 0 0 1.5px var(--color-teal);
+    }
+
+    &::placeholder {
+      color: #a9bec4;
+      opacity: 1;
+    }
+  }
+
+  .when {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6rem), 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 26px;
+    background: rgb(2 14 20 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.16);
+
+    > button {
+      min-height: 44px;
+      padding: 4px 6px;
+      border-radius: 22px;
+      color: #dbe8eb;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.15;
+
+      &[aria-pressed="true"] {
+        color: #04211f;
+        background: var(--color-teal);
+      }
+    }
+  }
+
+  .send-report {
+    flex-wrap: wrap;
+
+    > .action-main {
+      flex: 1 1 11.5rem;
+    }
+  }
+
+  .save.save-quick {
+    color: #dbe8eb;
+
+    &[data-worked="true"] {
+      color: var(--color-teal);
+    }
+
+    &[data-worked="false"] {
+      color: var(--color-danger);
+    }
+  }
+
+  .report {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    user-select: text;
+
+    h2 {
+      padding: 12px 0 4px;
+      color: var(--color-gold);
+      font-weight: 650;
+
+      &:first-child {
+        padding-top: 2px;
+      }
+    }
+
+    p {
+      color: var(--color-lead);
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 14px;
+    }
+
+    dt {
+      color: var(--color-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    dd {
+      overflow-wrap: anywhere;
+    }
+
+    [data-bad] {
+      color: var(--color-danger);
+    }
+  }
+
+  .steps {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 18px;
+    font-size: 0.875rem;
+    line-height: 1.36;
+
+    > li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-wrap: balance;
+    }
+  }
+
+  /* The number of a step. */
+  .steps b,
+  .guide b {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: max(30px, 1.9em);
+    height: max(30px, 1.9em);
+    border-radius: 1.5em;
+    font-size: 0.8125rem;
+    font-weight: 750;
+  }
+
+  .steps b {
+    color: var(--color-teal);
+    background: rgb(125 238 224 / 0.12);
+  }
+
+  .guide b {
+    color: var(--color-gold);
+    background: rgb(255 208 138 / 0.13);
+  }
+
+  /* Setup. Things to do in order, with a picture of what to look for. */
+  .guide {
+    flex: none;
+    margin-top: 18px;
+
+    > li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 64px;
+      padding: 8px 14px;
+      font-size: 0.90625rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .words {
+      flex: 1;
+      min-width: 0;
+      text-wrap: balance;
+    }
+  }
+
+  .guide-picture {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 10px;
+    color: var(--color-teal);
+    background: rgb(200 240 240 / 0.09);
+  }
+
+  /* What the camera sees. It's as large when it can't see anything. */
+  .camera {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: center;
+    width: min(100%, 60dvh);
+    aspect-ratio: 1;
+    margin-top: 22px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: radial-gradient(circle at 50% 44%, #1d3b45, #0a1a21 72%);
+
+    > video {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    > .corners {
+      position: absolute;
+      inset: 30px;
+      width: calc(100% - 60px);
+      height: calc(100% - 60px);
+      fill: none;
+      stroke: var(--color-teal);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+    }
+  }
+
+  .camera-off {
+    color: #8ba4ac;
+    background: rgb(2 14 20 / 0.62);
+    box-shadow: inset 0 0 0 1.5px rgb(200 240 240 / 0.2);
+  }
+
+  /* A box for each letter, with the real field over them. */
+  .code {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 6px repeat(4, minmax(0, 1fr));
+    gap: 6px;
+
+    > span {
+      display: grid;
+      place-items: center;
+      height: 54px;
+      border-radius: 13px;
+      font-size: min(1.4375rem, 7vw);
+      font-weight: 750;
+      font-stretch: 112%;
+      background: rgb(2 14 20 / 0.62);
+      box-shadow: inset 0 0 0 1.5px rgb(200 240 240 / 0.24);
+      transition: box-shadow 0.15s;
+
+      &:nth-of-type(5) {
+        grid-column: 6;
+      }
+    }
+
+    > input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      color: transparent;
+      font-size: 1.5rem;
+      caret-color: transparent;
+      background: none;
+      outline: none;
+
+      &::selection {
+        color: transparent;
+        background: none;
+      }
+    }
+
+    &:focus-within > .next {
+      box-shadow: inset 0 0 0 2px var(--color-teal);
+
+      &::after {
+        width: 2px;
+        height: 24px;
+        background: var(--color-teal);
+        animation: caret 1.1s steps(1) infinite;
+        content: "";
+      }
+    }
+  }
+
+  .digits {
+    align-self: center;
+    padding: 26px 30px 28px;
+    border-radius: 28px;
+    font-size: min(4.75rem, 19vw);
+    letter-spacing: 0.02em;
+    text-align: center;
+    background: rgb(5 22 30 / 0.76);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.18);
+    backdrop-filter: blur(20px);
+  }
+
+  /* What an alert looks like on the phone. */
+  .sample {
+    display: flex;
+    flex: none;
+    gap: 12px;
+    margin-top: 22px;
+    padding: 12px 14px;
+    border-radius: 22px;
+    color: #0b1c24;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    background: rgb(228 240 243 / 0.94);
+    box-shadow: 0 18px 40px rgb(0 8 14 / 0.45);
+    animation: sample 0.6s 0.25s var(--spring) backwards;
+
+    > img {
+      flex: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+    }
+
+    small,
+    b,
+    span > span {
+      display: block;
+    }
+
+    small {
+      color: #46606a;
+      font-size: 0.75rem;
+    }
+
+    b {
+      font-size: 0.90625rem;
+      font-weight: 700;
+    }
+  }
+
+  .all-set {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: center;
+    width: 104px;
+    height: 104px;
+    border-radius: 52px;
+    color: var(--color-teal);
+    background: rgb(5 34 42 / 0.72);
+    box-shadow:
+      0 0 0 2.5px var(--color-teal),
+      0 0 50px rgb(125 238 224 / 0.35);
+    animation: pop 0.5s var(--spring);
+  }
+
+  /* The player's lanes. One below the other when the text is larger. */
+  .lane-cards,
+  .picks {
+    border-top: 1px solid rgb(200 240 240 / 0.13);
+  }
+
+  .lane-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+
+    > * + * {
+      box-shadow: inset 1px 0 rgb(200 240 240 / 0.13);
+    }
+  }
+
+  .lane-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 58px;
+    padding: 6px 12px 6px 16px;
+    text-align: left;
+
+    > img {
+      width: 24px;
+      height: 24px;
+    }
+
+    small {
+      display: block;
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+      line-height: 1.28;
+    }
+
+    b {
+      font-size: min(0.9375rem, 7.4vw);
+      font-weight: 650;
+      line-height: 1.27;
+    }
+
+    > svg {
+      color: #9fb4ba;
+    }
+  }
+
+  /* The two picks for Swiftplay. */
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    width: 100%;
+    min-height: 62px;
+    padding: 8px 14px 8px 13px;
+    text-align: left;
+
+    & + & {
+      box-shadow: inset 0 1px rgb(200 240 240 / 0.13);
+    }
+
+    > .face,
+    > .pick-empty {
+      flex: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+    }
+
+    b {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 650;
+      line-height: 1.27;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 5px;
+      color: var(--color-soft);
+      font-size: min(0.78125rem, 7.6vw);
+    }
+  }
+
+  .pick-empty {
+    display: grid;
+    place-items: center;
+    border: 1.5px dashed rgb(125 238 224 / 0.55);
+    color: var(--color-teal);
+  }
+
+  .pick-words {
+    flex: 1 1 5.5rem;
+    min-width: 0;
+  }
+
+  .pick-set {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+
+    > .face {
+      width: 25px;
+      height: 25px;
+      border-radius: 8px;
+    }
+
+    > .rune {
+      margin: 0;
+    }
+  }
+
+  .five {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding-top: 12px;
+
+    > .lane {
+      gap: 3px;
+      min-height: 58px;
+      font-size: min(0.75rem, 3.3vw);
+
+      > img {
+        width: 24px;
+        height: 24px;
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+    }
+  }
+
+  .slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    /* It stays in view when the lobby is taller than the screen. The rest fades out behind it. */
+    @media (min-height: 40em) {
+      position: sticky;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      z-index: 1;
+
+      &::before {
+        position: absolute;
+        inset: -9px -20px calc(-1 * max(24px, env(safe-area-inset-bottom)));
+        z-index: -1;
+        background: linear-gradient(transparent, rgb(1 9 14 / 0.94) 24px);
+        content: "";
+        pointer-events: none;
+
+        /* Not needed on a screen that doesn't scroll, and there's no timeline on one. */
+        @supports (animation-timeline: scroll()) {
+          opacity: 0;
+          animation: covers linear;
+          animation-timeline: scroll();
+
+          @media (prefers-reduced-motion: reduce) {
+            opacity: 1;
+          }
+        }
+      }
+    }
+
+    > .card,
+    > .action {
+      min-height: max(56px, 3.5rem);
+      padding-block: 4px;
+      border-radius: 28px;
+    }
+
+    > .card {
+      gap: 12px;
+      padding-inline: 18px 22px;
+
+      .numbers {
+        font-size: min(1.375rem, 8vw);
+      }
+    }
+
+    /* A long name is cut off, so the card doesn't get taller. */
+    .card-title {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+
+      &:has(+ .card-text) {
+        display: block;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  /* Two next to each other, or one with very large text. */
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
+    gap: 8px;
+  }
+
+  .mode {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 60px;
+    padding: 4px 4px 4px 11px;
+    border-radius: 16px;
+    text-align: left;
+    background: rgb(200 240 240 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.12);
+
+    > :last-child {
+      min-width: 0;
+    }
+
+    b {
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: 0.84375rem;
+      font-weight: 650;
+      line-height: 1.26;
+      overflow-wrap: break-word;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    small {
+      display: block;
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+      line-height: 1.28;
+    }
+
+    &:disabled:not([data-sending]) {
+      opacity: 0.5;
+    }
+  }
+
+  .mode-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+  }
+
+  .mode,
+  .lane,
+  .lane-box {
+    &[aria-pressed="true"] {
+      background: rgb(125 238 224 / 0.14);
+      box-shadow: inset 0 0 0 1.5px var(--color-teal);
+    }
+  }
+
+  .section-title {
+    padding: 12px 2px 7px;
+    color: var(--color-gold);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    outline: none;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 30rem;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+    margin: auto auto 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    border-radius: 26px 26px 0 0;
+    color: var(--color-text);
+    background: #0a1e27;
+    box-shadow: inset 0 1px rgb(200 240 240 / 0.2);
+
+    &::backdrop {
+      background: rgb(1 8 14 / 0.62);
+    }
+
+    .list {
+      background: rgb(200 240 240 / 0.06);
+      box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.12);
+      backdrop-filter: none;
+    }
+
+    .action-quiet {
+      background: rgb(200 240 240 / 0.08);
+      backdrop-filter: none;
+    }
+  }
+
+  .sheet-inside {
+    position: relative;
+    padding: 28px max(20px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+
+    /* It can be pulled down here. */
+    &::before {
+      position: absolute;
+      top: 10px;
+      left: calc(50% - 18px);
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgb(200 240 240 / 0.32);
+      content: "";
+    }
+  }
+
+  .sheet-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 13px;
+    margin: -28px 0 0;
+    padding: 28px 0 8px;
+    touch-action: none;
+
+    > .picture {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+    }
+
+    > .icon-button {
+      margin-right: -10px;
+      color: var(--color-soft);
+    }
+  }
+
+  .sheet-title {
+    font-size: 1.1875rem;
+    font-weight: 750;
+    font-stretch: 112%;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    outline: none;
+  }
+
+  .sheet-text {
+    padding-bottom: 18px;
+    color: var(--color-lead);
+    font-size: 0.90625rem;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .sheet-note {
+    padding: 12px 2px 0;
+    color: var(--color-gold);
+    font-size: 0.8125rem;
+  }
+
+  .sheet-tall {
+    height: calc(100dvh - 84px);
+    overflow: hidden;
+
+    > .sheet-inside {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding-bottom: 0;
+    }
+
+    @media (max-height: 480px) {
+      height: 100dvh;
+    }
+  }
+
+  /* A list that scrolls in a sheet. It ends above the keyboard, which the sheet doesn't do. */
+  .roll {
+    flex: 1;
+    min-height: 0;
+    margin-inline: -20px;
+    padding: 0 20px calc(48px + var(--keyboard, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(#000 calc(100% - 60px), transparent);
+  }
+
+  .lane-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 8px;
+  }
+
+  .lane-box,
+  .lane {
+    background: rgb(200 240 240 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.14);
+  }
+
+  .lane-box {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 60px;
+    padding: 4px 12px;
+    border-radius: 18px;
+    text-align: left;
+
+    > img {
+      width: 27px;
+      height: 27px;
+    }
+
+    small {
+      display: block;
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+      line-height: 1.28;
+    }
+
+    b {
+      font-size: 0.9375rem;
+      font-weight: 650;
+      line-height: 1.27;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  /* Six next to each other, or three with large text. */
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(3rem, 14%), 1fr));
+    gap: 6px;
+    padding-top: 14px;
+  }
+
+  .lane {
+    position: relative;
+    display: grid;
+    gap: 5px;
+    align-content: center;
+    justify-items: center;
+    min-width: 0;
+    min-height: 66px;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+
+    > img {
+      width: 27px;
+      height: 27px;
+    }
+
+    > em {
+      position: absolute;
+      top: -5px;
+      right: -3px;
+      min-width: 20px;
+      border-radius: 10px;
+      color: #04211f;
+      font-size: 0.75rem;
+      font-style: normal;
+      font-weight: 800;
+      line-height: 20px;
+      text-align: center;
+      background: var(--color-teal);
+      animation: pop 0.25s var(--spring);
+    }
+  }
+
+  /* Buttons. */
+
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 20px;
+    border-radius: 28px;
+    line-height: 1.2;
+    text-align: center;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &:disabled:not([data-sending]) {
+      opacity: 0.45;
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 0.08s;
+    }
+  }
+
+  .action-main {
+    color: #04211f;
+    font-size: 1.0625rem;
+    font-weight: 750;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+    background: linear-gradient(100deg, #e9fffb, #7deee0 60%, #4fdccf);
+    box-shadow: 0 10px 34px rgb(70 232 214 / 0.28);
+  }
+
+  .action-danger {
+    color: var(--color-danger);
+  }
+
+  .action-accept {
+    min-height: 84px;
+    border-radius: 42px;
+    color: #2a1302;
+    font-size: min(1.8125rem, 13vw);
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+    background: linear-gradient(100deg, #fff3dc, #ffd08a 50%, #ffb14a);
+    box-shadow: 0 14px 44px rgb(255 170 70 / 0.36);
+
+    /* It calls for the thumb. Only this light moves, so it costs next to nothing. */
+    position: relative;
+    isolation: isolate;
+
+    &:not(:disabled)::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      box-shadow: 0 0 40px 8px rgb(255 190 100 / 0.6);
+      opacity: 0;
+      animation: call 0.8s 0.3s ease-in-out infinite alternate;
+    }
+  }
+
+  .action-quiet {
+    font-size: 0.96875rem;
+    font-weight: 650;
+    background: rgb(5 22 30 / 0.74);
+    box-shadow: inset 0 0 0 1px rgb(220 245 245 / 0.24);
+    backdrop-filter: blur(16px);
+
+    &[data-sending] {
+      opacity: 0.65;
+    }
+
+    .screen-match & {
+      background: rgb(34 15 6 / 0.66);
+      box-shadow: inset 0 0 0 1px rgb(255 232 205 / 0.26);
+    }
+  }
+
+  .two-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 10px;
+  }
+
+  /* Yes is the wider one. */
+  .two-buttons-yes {
+    display: flex;
+    flex-wrap: wrap;
+
+    > .action {
+      flex: 1 1 6.5rem;
+      width: auto;
+    }
+
+    > .action-main {
+      flex: 1.7 1 9rem;
+    }
+  }
+
+  .link-button {
+    min-height: 44px;
+    margin-top: 6px;
+    color: var(--color-lead);
+    font-size: 0.90625rem;
+    font-weight: 600;
+    border-radius: 12px;
+  }
+
+  /* A round button. The finger gets more room than the circle shows. */
+  .round {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+
+    &::before {
+      position: absolute;
+      inset: 3px;
+      z-index: -1;
+      border-radius: inherit;
+      background: rgb(5 22 30 / 0.6);
+      box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.2);
+      transition:
+        background-color 0.2s,
+        box-shadow 0.2s;
+      content: "";
+    }
+
+    &:disabled {
+      cursor: default;
+
+      &:not([data-sending]) {
+        opacity: 0.45;
+      }
+    }
+
+    > .spinner {
+      width: 20px;
+      height: 20px;
+      border-width: 2px;
+    }
+  }
+
+  .star {
+    color: var(--color-gold);
+  }
+
+  .round-teal {
+    color: var(--color-teal);
+
+    &::before {
+      inset: 5px;
+      background: none;
+      box-shadow: inset 0 0 0 1px rgb(125 238 224 / 0.55);
+    }
+
+    &[data-sending]::before {
+      box-shadow: none;
+    }
+  }
+
+  .round-yes {
+    color: #04211f;
+
+    &::before {
+      background: #ebfffb;
+      box-shadow: none;
+    }
+
+    > .spinner {
+      border-color: rgb(4 33 31 / 0.22);
+      border-top-color: #04211f;
+    }
+  }
+
+  .icon-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  /* Champion select. The list scrolls inside the screen, so the clock and the button stay. */
+
+  /* The color of what's chosen, and what the pills and the cards are made of. */
+  .screen,
+  .sheet {
+    --accent: var(--color-teal);
+    --glass: rgb(5 18 25 / 0.7);
+    --edge: rgb(200 240 240 / 0.18);
+  }
+
+  .screen-match {
+    --accent: #ffe9c4;
+    --glass: rgb(34 15 6 / 0.66);
+    --edge: rgb(255 232 205 / 0.22);
+  }
+
+  .screen-tall {
+    height: max(var(--room, 100dvh), 500px);
+    min-height: 0;
+  }
+
+  .select {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .turn {
+    flex: none;
+    margin-bottom: 12px;
+
+    .title {
+      min-width: 0;
+      font-size: min(1.3125rem, 5.3vw);
+      line-height: 1.24;
+      letter-spacing: -0.03em;
+
+      /* A long name is cut, and what they are doing isn't. */
+      > .words {
+        display: flex;
+        white-space: pre;
+      }
+
+      span > span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .numbers {
+      flex: none;
+      margin-right: 2px;
+      font-size: min(2.3125rem, 9.4vw);
+      line-height: 1;
+      letter-spacing: -0.045em;
+      transition: color 0.3s;
+    }
+
+    .bar {
+      height: 4px;
+      margin-top: 2px;
+      background: rgb(230 245 245 / 0.22);
+
+      > div {
+        background: var(--accent);
+        transition:
+          transform 0.25s linear,
+          background-color 0.3s;
+      }
+    }
+
+    &[data-late] {
+      .numbers {
+        color: #ff9a85;
+      }
+
+      .bar > div {
+        background: #ff8a76;
+      }
+    }
+  }
+
+  .turn-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 48px;
+  }
+
+  /* A champion's picture. An empty one is a player who hasn't chosen yet. */
+  .face {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: rgb(200 240 240 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.16);
+
+    /* Riot's pictures have a dark edge. */
+    > img {
+      width: 100%;
+      height: 100%;
+      scale: 1.12;
+    }
+
+    > b::before {
+      color: var(--color-soft);
+      content: attr(data-start);
+    }
+
+    /* The lane of someone without a champion. */
+    > i {
+      width: 56%;
+      height: 56%;
+      background: center / contain no-repeat;
+    }
+  }
+
+  .wish > * {
+    filter: saturate(0.35) brightness(0.72);
+  }
+
+  /* There's more to say here than on the other screens. */
+  .lost-turn > .lost {
+    min-height: 108px;
+  }
+
+  .picked {
+    width: 42px;
+    height: 42px;
+    border-radius: 21px;
+  }
+
+  .strip {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+
+    > span {
+      display: grid;
+      gap: 5px;
+      align-content: start;
+    }
+
+    > span > span:first-child {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .face {
+      border-radius: 9px;
+      font-size: 14px;
+      aspect-ratio: 1;
+      animation: pop 0.3s var(--spring);
+    }
+
+    .face > i {
+      opacity: 0.75;
+    }
+
+    .mine {
+      box-shadow:
+        0 0 0 2px #0a161b,
+        0 0 0 3.5px var(--color-gold);
+    }
+
+    > span:last-child > .bans {
+      justify-content: flex-end;
+    }
+  }
+
+  .bans {
+    display: flex;
+    gap: 4px;
+
+    > .face {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    > .banned {
+      > * {
+        filter: grayscale(1) brightness(0.62);
+      }
+
+      &::after {
+        position: absolute;
+        inset: calc(50% - 1px) -1px auto;
+        height: 2px;
+        rotate: -45deg;
+        background: #fff;
+        content: "";
+      }
+    }
+  }
+
+  .tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-top: 12px;
+    padding: 0 4px;
+    border-radius: 22px;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--edge);
+
+    > button {
+      flex: 1;
+      height: 44px;
+
+      > img {
+        width: 21px;
+        height: 21px;
+      }
+    }
+
+    > i {
+      width: 1px;
+      height: 22px;
+      background: rgb(200 240 240 / 0.2);
+    }
+  }
+
+  .tools,
+  .pool-tools {
+    > button {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      border-radius: 22px;
+      color: #e6f1f3;
+      transition:
+        scale 0.2s var(--spring),
+        color 0.2s;
+
+      /* Around the one that's on. */
+      &::before {
+        position: absolute;
+        inset: 5px max(2px, calc(50% - 22px));
+        z-index: -1;
+        border-radius: 17px;
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+        box-shadow: inset 0 0 0 1.5px var(--accent);
+        opacity: 0;
+        transition: opacity 0.2s;
+        content: "";
+      }
+
+      &[aria-pressed="true"] {
+        color: var(--accent);
+
+        &::before {
+          opacity: 1;
+        }
+      }
+
+      &:active {
+        scale: 0.9;
+        transition-duration: 0.08s;
+      }
+    }
+  }
+
+  /* The ring around the chosen one is wider than the picture. */
+  .pool {
+    flex: 1;
+    min-height: 0;
+    margin-inline: -6px;
+    padding: 0 6px 46px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(#000 calc(100% - 46px), transparent);
+  }
+
+  .pool-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 2px 8px;
+
+    > h2 {
+      color: var(--color-gold);
+      font-size: 0.8125rem;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+
+    /* Easy to tap, without making the line any taller. */
+    > .icon-button {
+      margin: -12px -10px -12px 0;
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.35;
+      }
+    }
+  }
+
+  .pool-tools {
+    display: flex;
+    margin: -14px -12px -14px 0;
+
+    > button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  /* Five next to each other on every phone, and fewer with large text. */
+  .champions {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(3.5rem, min(5rem, (100% - 33px) / 5)), 1fr)
+    );
+    gap: 9px 8px;
+    align-items: start;
+    animation: fade-in 0.25s;
+  }
+
+  .champion {
+    min-width: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-align: center;
+    transition:
+      scale 0.2s var(--spring),
+      color 0.2s;
+
+    > span:first-child {
+      position: relative;
+      display: block;
+    }
+
+    .face {
+      width: 100%;
+      margin-bottom: 4px;
+      border-radius: 14px;
+      aspect-ratio: 1;
+      font-size: 1.5rem;
+      transition: box-shadow 0.2s;
+    }
+
+    em {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-style: normal;
+      font-weight: 650;
+      animation: pop 0.25s var(--spring);
+    }
+
+    > span:last-child {
+      display: block;
+      margin-inline: -4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &[data-long] {
+        letter-spacing: -0.05em;
+      }
+
+      &[data-long="very"] {
+        white-space: normal;
+      }
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--accent);
+
+      .face {
+        box-shadow:
+          0 0 0 2px #10181b,
+          0 0 0 4px var(--accent);
+      }
+    }
+
+    &:disabled {
+      color: #b9c8cc;
+      cursor: default;
+
+      .face > * {
+        filter: grayscale(1) brightness(0.42);
+      }
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.93;
+      transition-duration: 0.08s;
+    }
+
+    &:focus-visible {
+      border-radius: 14px;
+    }
+  }
+
+  .act {
+    position: relative;
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-top: 8px;
+
+    /* With large text the page scrolls, and the button stays in view. */
+    .screen-tall & {
+      position: sticky;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      z-index: 1;
+    }
+  }
+
+  /* What the player has to know right now. */
+  .notices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+
+    &:not(:has(> :not([data-ghost]))) {
+      margin-bottom: -10px;
+    }
+
+    .problem {
+      margin: 0;
+    }
+  }
+
+  .notices-over {
+    position: absolute;
+    inset: auto 0 100%;
+    margin: 0 !important;
+
+    > * {
+      box-shadow: 0 12px 34px rgb(20 4 2 / 0.55);
+    }
+
+    .card {
+      background: #3a120b;
+    }
+  }
+
+  .hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 16px;
+    border-radius: 22px;
+    font-size: 0.90625rem;
+    font-weight: 650;
+    line-height: 1.25;
+    background: rgb(9 32 42 / 0.96);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 208 138 / 0.45),
+      0 12px 30px rgb(0 8 12 / 0.5);
+    animation: rise 0.3s var(--ease) backwards;
+    --from: 0 8px;
+  }
+
+  .hint-last {
+    color: #3a0903;
+    background: linear-gradient(100deg, #ffd9cf, #ff9a85);
+    box-shadow: 0 12px 34px rgb(20 4 2 / 0.55);
+    animation: shake 0.4s var(--ease);
+  }
+
+  /* The button and what belongs to it. */
+  .decide {
+    display: flex;
+    gap: 10px;
+
+    > .action-main {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+      font-weight: 800;
+      font-stretch: 118%;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .action-lock {
+    color: #2a1302;
+    background: linear-gradient(100deg, #fff3dc, #ffd08a 50%, #ffb14a);
+    box-shadow: 0 10px 34px rgb(255 170 70 / 0.26);
+
+    > .spinner {
+      --light: #2a1302;
+    }
+  }
+
+  .action-ban {
+    color: #101c22;
+    background: linear-gradient(100deg, #fff, #c3d2d8);
+    box-shadow: 0 10px 34px rgb(210 230 235 / 0.16);
+  }
+
+  .decide:not(.send-report) > .action-main:disabled:not([data-sending]) {
+    color: #c4d3d7;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    opacity: 1;
+  }
+
+  .save {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    color: var(--color-gold);
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    transition:
+      scale 0.2s var(--spring),
+      opacity 0.2s;
+
+    .sheet & {
+      background: rgb(200 240 240 / 0.08);
+    }
+
+    /* In a pill of its own. */
+    .says > & {
+      width: 44px;
+      height: 44px;
+      margin-right: -8px;
+      background: none;
+      box-shadow: none;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.92;
+      transition-duration: 0.08s;
+    }
+
+    > svg {
+      animation: pop 0.35s var(--spring);
+    }
+  }
+
+  /* As tall as the button that takes its place. */
+  .says {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 56px;
+    padding: 6px 14px 6px 18px;
+    border-radius: 28px;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--edge);
+
+    > .words {
+      flex: 1;
+      min-width: 0;
+    }
+
+    > .spinner {
+      width: 21px;
+      height: 21px;
+    }
+
+    b,
+    small {
+      display: block;
+      line-height: 1.28;
+    }
+
+    b {
+      font-size: 0.90625rem;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+    }
+  }
+
+  /* Both teams next to each other, or below each other with large text. */
+  .columns {
+    container-type: inline-size;
+
+    > div {
+      display: grid;
+      /* The player's own team has the spells and a sign for swaps too. */
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 8px;
+
+      > ul:only-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      align-content: start;
+      min-width: 0;
+    }
+  }
+
+  @container (width < 17rem) {
+    .columns > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .seat {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 58px;
+    padding: 4px 9px;
+    border-radius: 16px;
+    text-align: left;
+    background: rgb(5 18 25 / 0.72);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.14);
+    transition:
+      scale 0.2s var(--spring),
+      box-shadow 0.3s;
+    animation: rise 0.3s var(--ease) backwards;
+    --from: 0 8px;
+
+    &[data-me] {
+      background: rgb(70 46 14 / 0.72);
+      box-shadow: inset 0 0 0 1px rgb(255 208 138 / 0.4);
+    }
+
+    &[data-now] {
+      box-shadow: inset 0 0 0 1.5px var(--color-teal);
+
+      small {
+        color: var(--color-teal);
+      }
+    }
+
+    &[data-now="banning"] {
+      box-shadow: inset 0 0 0 1.5px #ff9a85;
+
+      small {
+        color: #ffb3a5;
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+
+      > svg {
+        opacity: 0.35;
+      }
+    }
+
+    &:active:not(:disabled, div) {
+      scale: 0.97;
+      transition-duration: 0.08s;
+    }
+
+    > .face {
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      animation: pop 0.35s var(--spring);
+    }
+
+    > svg {
+      margin-left: -3px;
+    }
+
+    > .who {
+      flex: 1;
+      min-width: 0;
+    }
+
+    > .two {
+      display: grid;
+      flex: none;
+      gap: 3px;
+
+      > .face {
+        width: 17px;
+        height: 17px;
+        border-radius: 5px;
+      }
+    }
+
+    b {
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: 0.84375rem;
+      font-weight: 650;
+      line-height: 1.12;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+
+      > span {
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: bottom;
+      }
+
+      &[data-long] {
+        font-size: 0.78125rem;
+        letter-spacing: -0.045em;
+      }
+
+      &[data-long="very"] {
+        font-size: 0.71875rem;
+      }
+    }
+
+    small {
+      color: var(--color-soft);
+      font-size: 0.75rem;
+      line-height: 1.25;
+    }
+  }
+
+  .both-bans {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    color: #e4eef1;
+
+    > small {
+      font-size: 0.8125rem;
+    }
+
+    > .bans {
+      gap: 5px;
+
+      > .face {
+        width: 22px;
+        height: 22px;
+      }
+    }
+  }
+
+  /* The runes, the spells and the way to the teams, above the main button. */
+  .loadout {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 22px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--edge);
+
+    &:first-child {
+      flex: 1;
+      padding-left: 8px;
+    }
+
+    > .face {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      animation: pop 0.3s var(--spring);
+    }
+
+    > .words {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, var(--glass));
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  /* Next to the runes, the spells only show their pictures. */
+  .chip-spells {
+    flex: none;
+    gap: 5px;
+  }
+
+  .chip-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    padding: 0;
+    color: var(--accent);
+
+    /* Alone, it doesn't have to be small. */
+    &:only-child {
+      flex: 1;
+      padding: 0;
+    }
+
+    > .face {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+    }
+  }
+
+  /* The skin, in a mode without runes. */
+  .chip-wide {
+    justify-content: center;
+
+    > .face {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+    }
+  }
+
+  /* A sheet over a turn. The clock above it stays in view. */
+  .sheet-below {
+    max-height: calc(100dvh - min(var(--above, 148px) + 4px, 32dvh));
+
+    &.sheet-tall {
+      height: calc(100dvh - min(var(--above, 148px) + 4px, 32dvh));
+    }
+
+    &::backdrop {
+      background: linear-gradient(
+        transparent calc(var(--above, 148px) - 8px),
+        rgb(1 8 12 / 0.72) calc(var(--above, 148px) + 30px)
+      );
+    }
+
+    .sheet-title {
+      font-size: 1.125rem;
+    }
+  }
+
+  .sheet-head > .back {
+    margin: 0 -9px 0 -12px;
+    color: var(--color-text);
+  }
+
+  /* One of the things a sheet shows after the other. */
+  .level {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+
+    &[data-from="right"] {
+      --from: 26px 0;
+    }
+
+    &[data-from="left"] {
+      --from: -26px 0;
+    }
+
+    > .roll {
+      padding-bottom: calc(24px + var(--keyboard, 0px));
+      mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+    }
+
+    > .action,
+    > .decide,
+    > .swap-card {
+      flex: none;
+      margin-top: 10px;
+    }
+  }
+
+  /* The name of a rune page, which can be changed here. */
+  .page-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    border-radius: 12px;
+
+    > svg {
+      flex: none;
+      margin-right: 1px;
+      color: #dbe8eb;
+    }
+  }
+
+  input.page-name {
+    min-width: 0;
+    padding: 0 12px;
+    font-size: max(16px, 1em);
+    background: rgb(2 12 18 / 0.6);
+    box-shadow: inset 0 0 0 1.5px var(--color-teal);
+    outline: none;
+
+    &::placeholder {
+      color: #a9bcc2;
+      opacity: 1;
+    }
+  }
+
+  .spell > img {
+    scale: 1;
+  }
+
+  .keys {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 8px;
+    padding-top: 4px;
+
+    > button {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 60px;
+      padding: 6px 12px;
+      border-radius: 18px;
+      text-align: left;
+      background: rgb(200 240 240 / 0.06);
+      box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.14);
+
+      &[aria-pressed="true"] {
+        background: rgb(125 238 224 / 0.14);
+        box-shadow: inset 0 0 0 1.5px var(--color-teal);
+      }
+    }
+
+    .face {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      animation: pop 0.3s var(--spring);
+    }
+
+    small {
+      display: block;
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+      line-height: 1.28;
+    }
+
+    b {
+      font-size: 0.90625rem;
+      font-weight: 650;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .spells {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(3.5rem, min(5rem, (100% - 33px) / 5)), 1fr)
+    );
+    gap: 12px 8px;
+    padding-top: 18px;
+
+    > button {
+      display: grid;
+      gap: 5px;
+      justify-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.25;
+
+      &[aria-pressed="true"] {
+        color: var(--color-teal);
+
+        .face {
+          box-shadow:
+            0 0 0 2px #0a1c24,
+            0 0 0 4px var(--color-teal);
+        }
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+    }
+
+    .face {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      transition: box-shadow 0.2s;
+    }
+  }
+
+  /* What a rune or a spell does. */
+  .tells {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 13px;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: rgb(200 240 240 / 0.05);
+
+    .spells ~ & {
+      margin-top: 18px;
+    }
+
+    > .rune {
+      width: 40px;
+      height: 40px;
+    }
+
+    > p {
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+      line-height: 1.36;
+    }
+
+    b {
+      display: block;
+      color: var(--color-text);
+      font-size: 0.90625rem;
+      font-weight: 650;
+    }
+  }
+
+  /* The runes. Riot's pictures of them are round and have their own colors. */
+  .rune {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    animation: pop 0.3s var(--spring);
+
+    > img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    > b::before {
+      color: var(--tree, var(--color-soft));
+      content: attr(data-start);
+    }
+  }
+
+  /* The keystone, with the second tree on its corner. */
+  .page-picture {
+    position: relative;
+    flex: none;
+
+    > .rune {
+      width: var(--size, 34px);
+      height: var(--size, 34px);
+    }
+
+    > .second {
+      position: absolute;
+      right: -5px;
+      bottom: -4px;
+      width: calc(var(--size, 34px) * 0.46);
+      height: calc(var(--size, 34px) * 0.46);
+      background: #0b2028;
+      box-shadow: 0 0 0 2px #0b2028;
+    }
+
+    .pick-set > & {
+      --size: 29px;
+
+      margin-right: 4px;
+    }
+  }
+
+  .rune-note {
+    padding: 0 2px 10px;
+    color: var(--color-soft);
+    font-size: 0.78125rem;
+  }
+
+  .recommended {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+    gap: 8px;
+
+    > button {
+      --size: 42px;
+
+      display: grid;
+      gap: 6px;
+      align-content: center;
+      justify-items: center;
+      min-height: 96px;
+      padding: 8px 4px;
+      border-radius: 18px;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      line-height: 1.28;
+      text-align: center;
+      overflow-wrap: anywhere;
+      background: rgb(200 240 240 / 0.06);
+      box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.14);
+      transition:
+        scale 0.2s var(--spring),
+        background-color 0.2s,
+        box-shadow 0.2s;
+
+      &[aria-pressed="true"] {
+        background: rgb(125 238 224 / 0.14);
+        box-shadow: inset 0 0 0 1.5px var(--color-teal);
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+
+      &:active:not(:disabled) {
+        scale: 0.96;
+        transition-duration: 0.08s;
+      }
+    }
+  }
+
+  .page {
+    display: flex;
+    align-items: center;
+
+    > .icon-button {
+      margin-right: 4px;
+      color: var(--color-soft);
+    }
+  }
+
+  .page-pick {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 6px 6px 6px 12px;
+    text-align: left;
+
+    &:focus-visible {
+      outline-offset: -4px;
+      border-radius: 16px;
+    }
+
+    &:disabled {
+      cursor: default;
+
+      > :not(small) {
+        opacity: 0.6;
+      }
+    }
+
+    b {
+      font-size: 0.90625rem;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    small {
+      display: block;
+      color: #ffb3a5;
+      font-size: 0.78125rem;
+      line-height: 1.28;
+    }
+
+    .tick {
+      flex: none;
+      animation: pop 0.3s var(--spring);
+    }
+  }
+
+  /* One rune page. The first tree is wider, because it has four keystones at most. */
+  .runes {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 6px;
+
+    @media (max-width: 380px) {
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    }
+  }
+
+  .pane {
+    padding-bottom: 5px;
+    border-radius: 18px;
+    background: rgb(200 240 240 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.12);
+
+    /* The stat runes have no button above them. */
+    > .rune-row:first-child {
+      margin-top: 5px;
+    }
+  }
+
+  /* As tall as the two next to it. */
+  .pane-first {
+    display: flex;
+    flex-direction: column;
+
+    > .rune-row {
+      flex: 1;
+    }
+  }
+
+  .tree-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px 0 11px;
+    color: var(--tree);
+    font-size: min(0.875rem, 3.7vw);
+    font-weight: 650;
+    text-align: left;
+
+    > .rune {
+      width: 24px;
+      height: 24px;
+    }
+
+    > svg {
+      flex: none;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+      border-radius: 16px;
+    }
+
+    @media (max-width: 380px) {
+      gap: 5px;
+      padding: 0 5px 0 8px;
+
+      > .rune {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  .rune-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+
+    /* The whole row takes taps, not only the pictures. */
+    > button {
+      display: grid;
+      flex: 1;
+      place-items: center;
+      align-self: stretch;
+      min-width: 0;
+      min-height: 45px;
+
+      &:focus-visible {
+        outline-offset: -3px;
+        border-radius: 14px;
+      }
+    }
+
+    .rune {
+      width: min(32px, 84%);
+      height: auto;
+      aspect-ratio: 1;
+      filter: grayscale(1) brightness(0.95);
+      opacity: 0.72;
+      animation: fade-half 0.3s;
+      transition:
+        filter 0.2s,
+        opacity 0.2s,
+        scale 0.25s var(--spring),
+        box-shadow 0.2s;
+    }
+
+    &[data-look="keystone"] {
+      > button {
+        min-height: 56px;
+      }
+
+      .rune {
+        width: min(42px, 96%);
+      }
+    }
+
+    &[data-look="stat"] .rune {
+      width: min(34px, 84%);
+      filter: grayscale(1) brightness(1.5);
+    }
+
+    [aria-pressed="true"] > .rune {
+      filter: none !important;
+      opacity: 1;
+      animation-name: fade-in;
+      box-shadow:
+        0 0 0 2px var(--tree),
+        0 0 14px color-mix(in srgb, var(--tree) 45%, transparent);
+    }
+  }
+
+  .trees {
+    display: grid;
+    gap: 8px;
+    padding-top: 6px;
+
+    > button {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 64px;
+      padding: 8px 14px;
+      border-radius: 18px;
+      text-align: left;
+      background: rgb(200 240 240 / 0.06);
+      box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.12);
+      transition:
+        scale 0.2s var(--spring),
+        box-shadow 0.2s;
+
+      &[aria-pressed="true"] {
+        box-shadow: inset 0 0 0 1.5px var(--tree);
+      }
+
+      &:active {
+        scale: 0.97;
+        transition-duration: 0.08s;
+      }
+
+      > svg {
+        color: var(--tree);
+      }
+    }
+
+    .rune {
+      width: 36px;
+      height: 36px;
+    }
+
+    b {
+      display: block;
+      color: var(--tree);
+      font-size: 0.9375rem;
+      font-weight: 650;
+      line-height: 1.27;
+    }
+
+    small {
+      display: block;
+      color: var(--color-soft);
+      font-size: 0.78125rem;
+      line-height: 1.28;
+    }
+  }
+
+  /* The skins screen. The picture is behind everything, and the valley is behind the picture. */
+  .skin-art {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #03090e;
+    opacity: 0;
+    animation: none !important;
+    transition: opacity 0.45s;
+
+    &[data-on] {
+      opacity: 1;
+    }
+
+    > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: max(72%, 24rem);
+      object-fit: cover;
+      object-position: 50% 0;
+      /* Without it, a bright picture ends in a line. */
+      mask-image: linear-gradient(#000 74%, transparent);
+      opacity: 0;
+      transition: opacity 0.45s;
+
+      &[data-on] {
+        opacity: 1;
+      }
+    }
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgb(2 10 16 / 0.8),
+        rgb(2 10 16 / 0.52) max(24%, 12rem),
+        rgb(2 10 16 / 0.12) max(36%, 15rem),
+        rgb(2 10 16 / 0.12) 44%,
+        rgb(2 9 14 / 0.62) 55%,
+        rgb(2 9 14 / 0.88) 70%,
+        #03090e
+      );
+      content: "";
+
+      /* Everything is over the picture there. */
+      @media (max-height: 480px) {
+        background: linear-gradient(180deg, rgb(2 10 16 / 0.7) 60%, #03090e);
+      }
+    }
+  }
+
+  .skin-name {
+    flex: none;
+    font-size: min(1.25rem, 8vw);
+    font-weight: 800;
+    font-stretch: 118%;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 2px 16px rgb(0 0 0 / 0.8);
+  }
+
+  .skins {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 9px;
+    align-items: center;
+    height: 92px;
+    /* Up to the edges of the screen, with room to have the first and the last one in the middle. */
+    margin: 10px -20px 0;
+    padding-inline: calc(50% + 20px - 41px);
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+
+    > button {
+      position: relative;
+      display: grid;
+      flex: none;
+      place-items: center;
+      transition: scale 0.2s var(--spring);
+
+      > .face {
+        width: 66px;
+        height: 66px;
+        border-radius: 16px;
+        font-size: 1.5rem;
+        transition: scale 0.3s var(--spring);
+
+        > img {
+          scale: 1;
+        }
+      }
+
+      /* Only the picture grows, so the row has its new shape at once. */
+      &[aria-pressed="true"] {
+        margin-inline: 8px;
+
+        > .face {
+          overflow: visible;
+          scale: 1.242;
+          box-shadow:
+            0 0 0 1.6px #0b1014,
+            0 0 0 3.2px var(--color-teal);
+
+          > img {
+            border-radius: inherit;
+          }
+        }
+      }
+
+      &:disabled {
+        cursor: default;
+      }
+
+      &[data-missing] > .face {
+        filter: saturate(0.2) brightness(0.55);
+      }
+
+      > svg {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+      }
+
+      &:active:not(:disabled) {
+        scale: 0.94;
+        transition-duration: 0.08s;
+      }
+    }
+  }
+
+  .chromas {
+    display: grid;
+    flex: none;
+    width: 100%;
+    max-width: 308px;
+    margin: 8px auto 6px;
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      grid-area: 1 / 1;
+      justify-content: center;
+      align-content: start;
+      animation: fade-in 0.25s;
+    }
+
+    > [aria-hidden] {
+      visibility: hidden;
+    }
+
+    button,
+    span {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    i {
+      width: 28px;
+      height: 28px;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+      transition: box-shadow 0.2s;
+    }
+
+    [aria-pressed="true"] > i {
+      box-shadow:
+        0 0 0 2.5px #0b1014,
+        0 0 0 4.5px var(--color-teal);
+    }
+  }
+
+  /* Swaps. */
+  .sign {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    font-stretch: 115%;
+    background: rgb(200 240 240 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.24);
+
+    > b::before {
+      color: var(--color-text);
+    }
+  }
+
+  /* Small enough to be there next to everything else. */
+  .swap-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 6px 9px 6px 11px;
+    border-radius: 20px;
+    background: rgb(8 32 40 / 0.96);
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-teal),
+      0 14px 40px rgb(0 6 10 / 0.6);
+    animation: rise 0.3s var(--ease) backwards;
+    --from: 0 8px;
+
+    .screen-match .act & {
+      background: rgb(48 24 10 / 0.97);
+      box-shadow:
+        inset 0 0 0 1.5px var(--color-gold),
+        0 14px 40px rgb(20 8 2 / 0.6);
+    }
+  }
+
+  .swap-card.swap-asked {
+    box-shadow:
+      inset 0 0 0 1px rgb(200 240 240 / 0.24),
+      0 14px 40px rgb(0 6 10 / 0.5);
+  }
+
+  /* The whole picture of a champion, because that is what is traded. */
+  .swap-trade > .sign {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .swap-words {
+    flex: 1;
+    min-width: 0;
+
+    > b,
+    > small {
+      display: block;
+      line-height: 1.28;
+      overflow-wrap: anywhere;
+    }
+
+    > b {
+      font-size: 0.875rem;
+      font-weight: 650;
+    }
+
+    > small {
+      color: #d3e2e6;
+      font-size: 0.78125rem;
+    }
+  }
+
+  /* ARAM: the champions that are left, the player's cards or their champion, and the team. */
+  .part {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 2px 8px;
+    color: var(--color-gold);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    line-height: 1.25;
+
+    &:first-child {
+      padding-top: 2px;
+    }
+
+    > small {
+      color: var(--color-lead);
+      font-size: 0.78125rem;
+      font-weight: 500;
+      text-align: right;
+    }
+  }
+
+  /* Five next to each other on every phone, and fewer with large text. */
+  .left {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(3.1rem, min(5rem, (100% - 32px) / 5)), 1fr)
+    );
+    gap: 9px 8px;
+  }
+
+  .left-small {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+
+    > .face,
+    > .free {
+      width: 100%;
+      border-radius: 9px;
+      aspect-ratio: 1;
+    }
+  }
+
+  .left .face > img {
+    animation: pop 0.35s var(--spring);
+  }
+
+  /* Room for one more. */
+  .free {
+    display: block;
+    background: rgb(200 240 240 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(200 240 240 / 0.14);
+
+    .screen-match & {
+      background: rgb(34 15 6 / 0.36);
+      box-shadow: inset 0 0 0 1px rgb(255 232 205 / 0.18);
+    }
+  }
+
+  /* One champion, with its name and who has it. */
+  .who-has {
+    display: block;
+    min-width: 0;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-align: center;
+    transition: scale 0.2s var(--spring);
+
+    > span:first-child {
+      position: relative;
+      display: block;
+    }
+
+    .face,
+    .free {
+      width: 100%;
+      border-radius: 14px;
+      font-size: 1.5rem;
+      aspect-ratio: 1;
+    }
+
+    .face {
+      transition:
+        box-shadow 0.2s,
+        filter 0.3s;
+
+      .screen-match &:empty {
+        background: rgb(34 15 6 / 0.5);
+        box-shadow: inset 0 0 0 1px rgb(255 232 205 / 0.24);
+      }
+    }
+
+    > b,
+    > small {
+      display: block;
+      min-height: 1.25em;
+      margin-inline: -4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > b {
+      margin-top: 4px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: color 0.3s;
+
+      &[data-long] {
+        font-size: min(0.6875rem, 4.2vw);
+        line-height: 1.37;
+        letter-spacing: -0.06em;
+      }
+    }
+
+    > small {
+      color: var(--color-soft);
+      font-size: 0.71875rem;
+    }
+
+    /* The sign for a trade, on the corner of the picture. */
+    i {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      color: var(--color-teal);
+      background: #0b2028;
+      box-shadow: 0 0 0 1.5px rgb(125 238 224 / 0.55);
+      animation: pop 0.35s var(--spring);
+      transition:
+        color 0.3s,
+        box-shadow 0.3s;
+    }
+
+    &:disabled {
+      cursor: default;
+
+      i {
+        color: #8fa3a9;
+        box-shadow: 0 0 0 1.5px rgb(200 240 240 / 0.2);
+      }
+    }
+
+    &[data-me] {
+      > b {
+        color: var(--color-gold);
+      }
+
+      .face,
+      .face:empty {
+        box-shadow:
+          0 0 0 2px #10181b,
+          0 0 0 4px var(--color-gold);
+      }
+    }
+
+    /* This teammate said no. */
+    &[data-no] {
+      > b {
+        color: #b9c8cc;
+      }
+
+      .face {
+        filter: saturate(0.3) brightness(0.55);
+      }
+    }
+
+    &[data-sending] .face {
+      filter: brightness(0.5);
+    }
+
+    .spinner {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.93;
+      transition-duration: 0.08s;
+    }
+
+    &:focus-visible {
+      border-radius: 14px;
+    }
+  }
+
+  .cards {
+    display: grid;
+    flex: 1 1 0;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 12px;
+    align-items: stretch;
+    min-height: 220px;
+    max-height: 390px;
+    margin-top: 14px;
+
+    &[data-many] {
+      gap: 8px;
+      max-height: 320px;
+    }
+
+    > .card {
+      align-self: center;
+      animation: rise 0.3s var(--ease) backwards;
+      --from: 0 8px;
+    }
+  }
+
+  .deal {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #1c0e06;
+    animation: rise 0.4s var(--ease) backwards;
+    --from: 0 26px;
+    transition:
+      scale 0.2s var(--spring),
+      box-shadow 0.25s;
+
+    &:nth-child(2) {
+      animation-delay: 0.07s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.14s;
+    }
+
+    > .face {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      font-size: 2.5rem;
+      background: none;
+      box-shadow: none;
+      transition: filter 0.25s;
+
+      > img {
+        position: absolute;
+        inset: 0;
+        object-fit: cover;
+        object-position: 50% 12%;
+        scale: 1;
+      }
+    }
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(transparent 58%, rgb(20 8 2 / 0.88));
+      box-shadow: inset 0 0 0 1px rgb(255 232 205 / 0.24);
+      content: "";
+    }
+
+    > span:last-child {
+      position: absolute;
+      inset: auto 6px 14px;
+      z-index: 1;
+      font-size: min(1.125rem, 5.5vw);
+      font-weight: 800;
+      font-stretch: 115%;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+
+    [data-many] > & > span:last-child {
+      bottom: 12px;
+      font-size: min(0.9375rem, 4vw);
+
+      &[data-long] {
+        font-size: min(0.8125rem, 3.4vw);
+        font-stretch: 100%;
+        letter-spacing: -0.04em;
+      }
+    }
+
+    &[aria-pressed="false"] > .face {
+      filter: saturate(0.8) brightness(0.78);
+    }
+
+    &[aria-pressed="true"] {
+      box-shadow:
+        0 0 0 2px #1c0e06,
+        0 0 0 4.5px var(--color-gold),
+        0 14px 40px rgb(255 170 70 / 0.28);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 0.08s;
+    }
+  }
+
+  .deal-note {
+    flex: none;
+    margin: 12px 0 14px;
+    color: #f0dfcd;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  /* Behind the picture of the player's champion, which ends without a line that way. */
+  .dark {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #070a0e;
+    animation: fade-in 0.45s !important;
+  }
+
+  .select-own {
+    isolation: isolate;
+  }
+
+  .own {
+    position: relative;
+    flex: 1;
+    min-height: 100px;
+  }
+
+  /* It reaches a little under what's above and below it. */
+  .skin-art.own-art {
+    position: absolute;
+    inset: -44px -20px -136px;
+    z-index: -1;
+    background: none;
+
+    /* On a phone on its side, the picture is narrower than the screen. */
+    @media (min-width: 480px) {
+      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    }
+
+    > img {
+      height: 100%;
+      object-position: 50% 16%;
+      mask-image: linear-gradient(transparent, #000 26%, #000 58%, transparent);
+    }
+
+    &::after {
+      background: linear-gradient(transparent 42%, rgb(7 10 14 / 0.55) 66%, #070a0e 88%);
+    }
+  }
+
+  /* A teammate waits for an answer, so this never ends up below the screen. */
+  .own-notices {
+    position: sticky;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 2;
+    height: 0;
+
+    > .notices {
+      position: absolute;
+      inset: auto 0 10px;
+    }
+  }
+
+  .own-name {
+    min-height: 1.2em;
+    font-size: min(1.5rem, 8vw);
+    font-weight: 800;
+    font-stretch: 118%;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-align: center;
+    text-shadow: 0 2px 16px rgb(0 0 0 / 0.7);
+  }
+
+  .team + .act {
+    padding-top: 14px;
+  }
+
+  .act-last {
+    margin-top: auto;
+  }
+
+  /* There are only seconds to choose, so the button stays in view when the page is taller. */
+  .select-cards {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 15rem) {
+    .act-last {
+      position: sticky;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      z-index: 1;
+
+      &::before {
+        position: absolute;
+        inset: -14px -20px calc(-1 * max(24px, env(safe-area-inset-bottom)));
+        z-index: -1;
+        background: linear-gradient(transparent, #1c0e06 24px);
+        content: "";
+      }
+    }
+  }
+
+  @media (max-height: 480px) {
+    .act-last {
+      position: sticky;
+      bottom: 10px;
+      z-index: 1;
+
+      &::before {
+        position: absolute;
+        inset: -14px -20px -10px;
+        z-index: -1;
+        background: linear-gradient(transparent, #1c0e06 24px);
+        content: "";
+      }
+    }
+  }
+
+  .sheet .skin-name {
+    display: block;
+  }
+
+  /* Both champions of a trade. */
+  .trade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    align-items: center;
+    margin: 8px 0 18px;
+    text-align: center;
+
+    > svg {
+      margin: auto;
+      color: var(--color-teal);
+    }
+
+    small,
+    b {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      color: var(--color-soft);
+      font-size: 0.8125rem;
+    }
+
+    b {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .face {
+      width: 104px;
+      height: 104px;
+      margin: 8px auto;
+      border-radius: 24px;
+      font-size: 2.5rem;
+      animation: pop 0.35s var(--spring);
+    }
+  }
+
+  /* While the keyboard is up, what matters is the search, its champions and the button. */
+  [data-typing] .screen-tall {
+    height: max(var(--room, 100dvh), 21rem);
+    padding-bottom: 12px;
+
+    .loadout {
+      display: none;
+    }
+
+    .act {
+      bottom: 12px;
+    }
+
+    .pool {
+      padding-bottom: 18px;
+      mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+    }
+  }
+
+  @media (max-height: 480px) {
+    .screen-tall {
+      height: max(var(--room, 100dvh), 330px);
+
+      /* Next to each other, because there's more width than height. */
+      .act {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        align-items: center;
+        bottom: 10px;
+
+        > .notices {
+          grid-column: 1 / -1;
+        }
+      }
+
+      .strip {
+        display: none;
+      }
+
+      .tools {
+        margin-top: 0;
+      }
+    }
+  }
+
+  /* Small parts. */
+
+  .switch {
+    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6f68' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 10.5 17 18.5 7.5'/%3E%3C/svg%3E");
+
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: rgb(2 12 18 / 0.72);
+    box-shadow: inset 0 0 0 1.5px rgb(200 240 240 / 0.45);
+    transition: box-shadow 0.25s;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(100deg, #1c7f7b, #5fe3d4);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 3px auto auto 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      background: #b4c6cb;
+      transition:
+        background-color 0.25s,
+        transform 0.3s var(--spring);
+    }
+
+    [aria-checked="true"] > & {
+      box-shadow: none;
+
+      &::before {
+        opacity: 1;
+      }
+
+      &::after {
+        background: #fff var(--tick) center / 14px no-repeat;
+        transform: translateX(18px);
+      }
+    }
+  }
+
+  .switch-waits {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 26px;
+
+    > .spinner {
+      width: 20px;
+      height: 20px;
+      border-width: 2px;
+    }
+  }
+
+  .bar {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgb(255 240 215 / 0.26);
+
+    > div {
+      height: 100%;
+      border-radius: 3px;
+      background: #ffeccb;
+      transform-origin: left;
+      transition: transform 0.25s linear;
+    }
+
+    .screen-lost & > div {
+      background: #ffd3c8;
+    }
+  }
+
+  /* Accept and Decline, or what takes their place. */
+  .zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-height: 152px;
+
+    /* It goes above the countdown, and the buttons stay where they are. */
+    &:has(> .problem) {
+      display: contents;
+
+      > .action + .action {
+        margin-top: 12px;
+      }
+    }
+  }
+
+  .answered,
+  .lost {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-height: 152px;
+    padding: 10px 24px;
+    border-radius: 24px;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .answered {
+    background: rgb(34 15 6 / 0.66);
+    box-shadow: inset 0 0 0 1px rgb(255 232 205 / 0.26);
+    backdrop-filter: blur(16px);
+
+    > b {
+      padding-top: 10px;
+      font-size: 1.1875rem;
+      font-weight: 750;
+      line-height: 1.26;
+    }
+
+    > small {
+      padding-top: 5px;
+      color: #ecdccb;
+      font-size: 0.84375rem;
+    }
+  }
+
+  .answered-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    color: #2a1302;
+    background: linear-gradient(100deg, #fff3dc, #ffb14a);
+
+    .answered-no > & {
+      color: var(--color-text);
+      background: none;
+      box-shadow: inset 0 0 0 1.5px rgb(255 232 205 / 0.5);
+    }
+  }
+
+  .lost {
+    color: #3a0903;
+    background: linear-gradient(100deg, #ffd9cf, #ff9a85);
+    box-shadow: 0 14px 44px rgb(255 80 60 / 0.3);
+
+    > p {
+      font-size: 1.1875rem;
+      font-weight: 750;
+      line-height: 1.26;
+    }
+
+    > small {
+      padding-top: 5px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+  }
+
+  .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+  }
+
+  .dot-on {
+    background: #3df0c4;
+    box-shadow: 0 0 10px #3df0c4;
+
+    /* Once, when it connects. */
+    &::after {
+      content: "";
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: inherit;
+      opacity: 0;
+      animation: ping 1.2s ease-out 2;
+    }
+  }
+
+  .dot-bad {
+    background: var(--color-red);
+    box-shadow: 0 0 10px #ff5a45;
+  }
+
+  .dot-off {
+    border: 2px solid #b9c9ce;
+  }
+
+  .spinner {
+    --light: #7deee0;
+
+    display: block;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border: 2.5px solid color-mix(in srgb, var(--light) 25%, transparent);
+    border-top-color: var(--light);
+    border-radius: 50%;
+
+    .screen-lost & {
+      --light: #ffe9cf;
+    }
+
+    .action > & {
+      width: 18px;
+      height: 18px;
+      border-width: 2px;
+    }
+
+    .action-main > &,
+    .action-accept > & {
+      --light: #04211f;
+    }
+
+    .action-accept > & {
+      --light: #2a1302;
+
+      width: 26px;
+      height: 26px;
+      border-width: 2.5px;
+    }
+  }
+
+  /* A phone on its side has little height, and Accept has to stay in view. */
+  @media (max-height: 480px) {
+    .screen {
+      padding-top: max(10px, env(safe-area-inset-top));
+    }
+
+    .title-match {
+      font-size: min(2rem, 10vh, 11.6vw);
+    }
+
+    .screen:is(.screen-match, .screen-lost) > main {
+      padding-top: 0 !important;
+
+      > .space {
+        min-height: 4px;
+      }
+    }
+
+    .countdown-line {
+      padding-bottom: 8px;
+    }
+
+    .countdown {
+      font-size: min(3.25rem, 14vh, 18vw);
+    }
+
+    .countdown-mode {
+      font-size: min(1rem, 7vh, 5.5vw);
+    }
+
+    .zone {
+      grid-template-columns: minmax(0, 2fr) minmax(min-content, 1fr);
+      min-height: 84px;
+
+      &:has(> .problem) {
+        display: grid;
+
+        > .problem {
+          grid-column: 1 / -1;
+          margin-bottom: 0;
+        }
+
+        > .action + .action {
+          margin-top: 0;
+        }
+      }
+
+      > .action {
+        min-height: 84px;
+        font-size: min(0.96875rem, 9vh, 6vw);
+      }
+
+      > .action-accept {
+        font-size: min(1.8125rem, 14vh, 9vw);
+      }
+
+      > :is(.answered, .lost) {
+        grid-column: 1 / -1;
+        min-height: 84px;
+        padding-block: 8px;
+      }
+    }
+
+    .answered-icon {
+      display: none;
+    }
+  }
+
+  /* How things move. A screen comes up from below, or from the right when a tap opened it. */
+
+  .screen[data-from="right"] {
+    --from: 26px 0;
+  }
+
+  .screen[data-from="left"] {
+    --from: -26px 0;
+  }
+
+  [data-ghost] > header {
+    visibility: hidden;
+  }
+
+  .screen > main > :not(.grid, section),
+  .screen > main > :is(.grid, section) > * {
+    animation: rise 0.34s var(--ease) backwards;
+  }
+
+  .screen > main > :nth-child(2),
+  .screen > main > .grid > :nth-child(2) {
+    animation-delay: 0.03s;
+  }
+
+  .screen > main > :nth-child(3),
+  .screen > main > .grid > :nth-child(3) {
+    animation-delay: 0.06s;
+  }
+
+  .screen > main > :nth-child(n + 4),
+  .screen > main > .grid > :nth-child(n + 4) {
+    animation-delay: 0.09s;
+  }
+
+  /* There are only seconds for a match, so all of it is there from the first moment. */
+  .screen:is(.screen-match, .screen-lost) > main > * {
+    animation: move-in 0.3s var(--ease);
+  }
+
+  .title-match {
+    transform-origin: 0 50%;
+    animation: grow 0.45s var(--spring);
+  }
+
+  .action-accept {
+    animation: grow 0.4s var(--spring);
+  }
+
+  .words {
+    display: inline-block;
+    animation: fade-in 0.35s;
+
+    &.block {
+      display: block;
+    }
+  }
+
+  .digits > .tick {
+    animation: pop 0.4s var(--spring) backwards;
+
+    &:nth-child(2) {
+      animation-delay: 0.07s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.14s;
+    }
+
+    &:nth-child(4) {
+      animation-delay: 0.21s;
+    }
+  }
+
+  .list > li,
+  .members > li,
+  .slot > *,
+  .sheet-inside > *,
+  .roll > * {
+    animation: rise 0.3s var(--ease) backwards;
+    --from: 0 8px;
+  }
+
+  .modes > *,
+  .five > .lane {
+    animation: pop 0.3s var(--ease) backwards;
+  }
+
+  .problem,
+  .lost,
+  .card-warning {
+    animation: shake 0.4s var(--ease);
+  }
+
+  .answered {
+    animation: grow 0.35s var(--spring);
+
+    svg path {
+      stroke-dasharray: 1;
+      animation: draw 0.35s 0.1s ease-out backwards;
+    }
+  }
+
+  .note {
+    animation: fade-in 0.3s;
+  }
+
+  .spinner {
+    animation:
+      fade-in 0.3s,
+      spin 0.8s linear infinite;
+  }
+
+  /* The star, a crown, a lane, a picture. */
+  .star > svg,
+  .crown,
+  :is(.player, .member, .favorite, .invite) img,
+  .lane-card > img,
+  .lane-box > img,
+  .round > svg {
+    animation: pop 0.35s var(--spring);
+  }
+
+  .corners {
+    animation: breathe 1.1s ease-in-out infinite alternate;
+  }
+
+  .paired {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 6;
+    width: 112px;
+    height: 112px;
+    translate: -50% -60%;
+    pointer-events: none;
+
+    animation: paired 1.7s var(--ease) both;
+  }
+
+  /* Everything that can be tapped gives way a little under the thumb. */
+  .action,
+  .icon-button,
+  .link-button,
+  .round,
+  .member,
+  .open-lobby,
+  .mode,
+  .lane,
+  .lane-box,
+  .lane-card,
+  .card,
+  .row,
+  .favorite,
+  .pick,
+  .chip,
+  .when > button,
+  .words-box,
+  :is(.keys, .spells, .chromas) button {
+    transition:
+      scale 0.2s var(--spring),
+      opacity 0.2s,
+      color 0.2s,
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  button:is(
+      .icon-button,
+      .small-button,
+      .link-button,
+      .round,
+      .member,
+      .mode,
+      .lane,
+      .lane-box,
+      .card,
+      .chip
+    ),
+  :is(.keys, .spells, .chromas) button {
+    &:active:not(:disabled) {
+      scale: 0.94;
+      transition-duration: 0.08s;
+    }
+  }
+
+  :is(button, a):is(.row, .favorite, .lane-card, .pick, .open-lobby):active:not(:disabled) {
+    background-color: rgb(200 240 240 / 0.12);
+    transition-duration: 0.08s;
+  }
+
+  /* A phone has no mouse, and would keep the last one lit. */
+  @media (hover: hover) {
+    :is(button, a):is(.row, .favorite, .lane-card, .pick, .open-lobby, .icon-button):hover:not(
+        :disabled
+      ) {
+      background-color: rgb(200 240 240 / 0.08);
+    }
+
+    button:is(.action, .round, .mode, .lane, .lane-box, .card, .chip):hover:not(
+        :disabled,
+        :active
+      ) {
+      scale: 1.015;
+    }
+
+    .champion:hover:not(:disabled, :active) {
+      scale: 1.04;
+    }
+
+    .tools > button:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .code,
+  .search {
+    transition: box-shadow 0.2s;
+  }
+
+  header svg path {
+    transition: fill 0.6s;
+  }
+
+  .sheet {
+    animation: sheet 0.34s var(--ease);
+
+    &::backdrop {
+      animation: fade-in 0.25s;
+    }
+
+    &[data-ghost] {
+      z-index: 6;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* The player turned the animations off in Varsel. */
+  [data-calm] {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  [data-calm] .slot::before {
+    opacity: 1;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes sample {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+  }
+}
+
+@keyframes fade-half {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* The end of the page has nothing below the button anymore. */
+@keyframes covers {
+  from,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes call {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes paired {
+  0% {
+    opacity: 1;
+    scale: 0.7;
+  }
+
+  30%,
+  75% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 1.25;
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "varsel-e2e",
+  "private": true,
+  "license": "LicenseRef-PolyForm-Strict-1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "tsc --noEmit && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/ws": "8.18.1",
+    "typescript": "7.1.2",
+    "ws": "8.23.4"
+  }
+}

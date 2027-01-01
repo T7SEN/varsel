@@ -1,0 +1,35 @@
+{
+  "name": "varsel-phone",
+  "private": true,
+  "license": "LicenseRef-PolyForm-Strict-1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run wasm && vite",
+    "build": "pnpm run wasm && tsc --noEmit && vite build",
+    "wasm": "wasm-pack --quiet build ../crates/varsel-wasm --target web --out-dir ../../phone/src/wasm --no-pack --no-opt",
+    "test": "pnpm run wasm && tsc --noEmit && vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "6.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zxing-wasm": "3.1.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "fake-indexeddb": "6.2.9",
+    "jsdom": "31.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

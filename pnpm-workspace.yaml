@@ -1,0 +1,21 @@
+packages:
+  - app/ui
+  - phone
+  - relay
+  - site
+  - e2e
+
+# A version published less than a day ago stops the install.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+saveExact: true
+
+# Both work without their install scripts, so the scripts stay off.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# Only the relay's test tools use it. The version they ask for can be made to hang.
+overrides:
+  ws: 8.23.4

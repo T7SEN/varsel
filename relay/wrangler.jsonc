@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "varsel",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    // Everything else is a file or 404.html, and Cloudflare sends those for free. Without this,
+    // made-up addresses would run the relay and use up the day's requests.
+    "run_worker_first": ["/ws"],
+    "not_found_handling": "404-page"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "HUB", "class_name": "Hub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // The alert services want to know who sends the alerts. Set this to the real web address.
+  "vars": { "CONTACT_URL": "https://varsel.t7sen.com" },
+  // New connections from one network address.
+  "ratelimits": [
+    { "name": "CONNECTIONS", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Only varsel.t7sen.com, which was set when it was first published. Any other address would be a
+  // way around the rate limiting rule there.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Keeps the relay's own log lines, and nothing about single requests. A trace of a request to
+  // an alert service would have the phone's address in it.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+    "traces": { "enabled": false }
+  }
+}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050b14" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="What Varsel keeps, where it keeps it, and who else can see something."
+    />
+    <title>Privacy | Varsel</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/src/page.css" />
+  </head>
+  <body>
+    <a class="skip" href="#text">Skip to the text</a>
+    <div class="scene" aria-hidden="true"></div>
+    <header class="bar">
+      <nav class="c nav" aria-label="Main">
+        <a class="br" href="/#top"
+          ><svg width="27" height="27" viewBox="0 0 256 256" aria-hidden="true">
+            <g fill="#f4f7fa">
+              <path d="M7.9 246 51.8 124 95.8 246Z" />
+              <path d="M135.8 246 191.9 90 248.1 246Z" />
+            </g>
+            <path fill="#5fe3d4" d="M115.8 6 138.8 144.1 115.8 208 92.8 144.1Z" /></svg
+          >Varsel</a
+        ><a class="l" href="/#does">What it does</a><a class="l" href="/#works">How it works</a
+        ><a class="l" href="/#how">Setup</a><a class="l" href="/#download">Download</a
+        ><a class="l" href="/#questions">Questions</a
+        ><a class="l" href="https://github.com/T7SEN/varsel/wiki">Wiki</a
+        ><a href="https://github.com/T7SEN/varsel">GitHub</a>
+      </nav>
+    </header>
+    <main class="page plain" id="text">
+      <div class="c">
+        <h1>Privacy</h1>
+        <p class="lead">
+          Varsel has no accounts, ads or tracking. This page says what it does keep, where, and who
+          else can see any of it.
+        </p>
+        <p class="fine">Last changed January 1, 2027</p>
+        <section>
+          <h2>Between your PC and your phone</h2>
+          <div>
+            <p>
+              Your lobby, your friends list, champion select and everything you tap go from one to
+              the other through Varsel's server. It's all encrypted on the way, and only your PC and
+              your phone have the keys. The server can't read any of it.
+            </p>
+            <p>It does see that they're connected, when, and how much they send.</p>
+            <p>
+              Every web app has one limit, and so does this one: the phone app comes from Varsel's
+              website. Someone who took over that website could hand out a changed app.
+            </p>
+            <p>
+              Varsel never asks for your Riot password. On your PC it talks to the League client
+              that's already open.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>What the server remembers</h2>
+          <div>
+            <p>
+              It keeps a public key for your PC and for each phone you paired, and which of them
+              belong together. A public key is a long random number with no name in it.
+            </p>
+            <p>
+              While your PC or phone is connected, the server also knows its IP address. That way it
+              can stop one network from using up everything. It holds the address in memory, never
+              in its database or its log, and forgets it by the next day.
+            </p>
+            <p>
+              Apart from that, the server only counts things, such as the connections in a day. It
+              deletes those counts when the next day starts.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>Alerts</h2>
+          <div>
+            <p>
+              You only get alerts if you turn them on. Your phone's browser then gives Varsel an
+              address to send them to. Your phone and your PC keep it. The server sees it for as
+              long as it takes to send an alert.
+            </p>
+            <p>
+              The alert itself goes through the service your browser uses, which belongs to Google,
+              Apple, Mozilla or Microsoft. They can see that Varsel sent your phone something, and
+              when. They can't read it, because your PC encrypts it first.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>Riot Games</h2>
+          <div>
+            <p>
+              Pictures of champions, skins, spells, runes and profiles load from Riot's own servers.
+              Riot can see the IP address of your phone and your PC there, and which pictures they
+              ask for.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>Cloudflare</h2>
+          <div>
+            <p>
+              This website and Varsel's server run on Cloudflare. Like any company that hosts a
+              website, it sees the IP address and the browser of everyone who visits. It keeps a
+              sample of those visits for up to 31 days. I can look at them there, and I only do that
+              when something is wrong, such as an attack.
+            </p>
+            <p>
+              If your browser can't reach the website, it may tell Cloudflare that the connection
+              failed.
+            </p>
+            <p>
+              Varsel sets no cookies and has nothing on this website that counts or follows
+              visitors.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>GitHub</h2>
+          <div>
+            <p>
+              You download Varsel from GitHub, and the PC app asks there for new versions. GitHub
+              sees your IP address when that happens.
+              <a
+                href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+                >GitHub's privacy statement</a
+              >
+              says what it does with it.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>What stays on your PC and phone</h2>
+          <div>
+            <p>
+              Your PC keeps its own keys, the list of your phones and their alert addresses in a
+              file that only your Windows account can open. It also keeps your settings.
+            </p>
+            <p>
+              Your phone keeps its keys, the names of your PCs, your settings, and the modes and
+              champions you saved.
+            </p>
+            <p>
+              Both keep a log of the last 7 days for problem reports, and your phone sends its part
+              to your PC, encrypted. There are no names, Riot IDs, chat messages, keys or IP
+              addresses in it.
+            </p>
+            <p>
+              The camera is only for scanning the pairing code. The pictures never leave your phone.
+              If you let the background tilt, those movements stay there too.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>When you report a problem</h2>
+          <div>
+            <p>
+              Varsel never sends a report by itself. You can look through it first, and then you
+              post it on GitHub yourself, where anyone can read it. It says which phone, browser,
+              Windows and League version you have, and what happened in Varsel.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>How to delete it all</h2>
+          <div>
+            <p>
+              First remove your phones in Varsel, under Phones. That also deletes their keys from
+              the server. If you skip this, the keys stay there, but nothing in them says whose they
+              were.
+            </p>
+            <p>
+              Then uninstall Varsel in Windows' settings and tick Delete the application data. On
+              your phone, delete Varsel from the Home Screen, and clear the data of varsel.t7sen.com
+              in your browser's settings.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2>Questions and changes</h2>
+          <div>
+            <p>
+              I'm T7SEN, and I make Varsel.
+              <a href="https://github.com/T7SEN/varsel/issues/new/choose">Ask me on GitHub</a> if
+              something here isn't clear. Everyone can read what you write there, so leave out
+              anything private.
+            </p>
+            <p>
+              When Varsel starts to keep or send something else, I change this page and the date at
+              the top.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div class="page">
+      <footer class="foot">
+        <div class="c">
+          <nav class="links" aria-label="More about Varsel">
+            <a class="br" href="/#top"
+              ><svg width="23" height="23" viewBox="0 0 256 256" aria-hidden="true">
+                <g fill="#f4f7fa">
+                  <path d="M7.9 246 51.8 124 95.8 246Z" />
+                  <path d="M135.8 246 191.9 90 248.1 246Z" />
+                </g>
+                <path fill="#5fe3d4" d="M115.8 6 138.8 144.1 115.8 208 92.8 144.1Z" /></svg
+              >Varsel</a
+            ><a href="https://github.com/T7SEN/varsel/wiki">Wiki</a
+            ><a href="https://github.com/T7SEN/varsel/releases">What's new</a
+            ><a href="/privacy" aria-current="page">Privacy</a
+            ><a href="https://github.com/T7SEN/varsel/issues/new/choose">Report a problem</a
+            ><a href="https://github.com/T7SEN/varsel/security/policy">Security</a
+            ><a href="https://github.com/T7SEN/varsel/blob/main/LICENSE">License</a
+            ><a href="https://github.com/T7SEN/varsel">Source code</a>
+          </nav>
+          <p>
+            Varsel isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot
+            Games or anyone officially involved in producing or managing Riot Games properties. Riot
+            Games, and all associated properties are trademarks or registered trademarks of Riot
+            Games, Inc.
+          </p>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/src/privacy.ts"></script>
+  </body>
+</html>

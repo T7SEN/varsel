@@ -1,0 +1,168 @@
+/* How things arrive and change, in both apps. `motion.ts` has the rest. Everything is short, and
+   the reduced motion rule at the end of each app's own styles turns it all off. */
+
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* A copy of something that is on its way out. */
+[data-ghost] {
+  position: fixed !important;
+  z-index: 5;
+  margin: 0 !important;
+  pointer-events: none;
+
+  &,
+  *,
+  &::before,
+  &::after,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.shade {
+  inset: 0;
+  background: rgb(1 7 12 / 0.66);
+}
+
+/* What was above the sheet stayed in view. */
+.shade-below {
+  background: linear-gradient(
+    transparent calc(var(--above) - 8px),
+    rgb(1 8 12 / 0.72) calc(var(--above) + 30px)
+  );
+}
+
+/* One digit of a clock. Only the ones that change move. */
+.tick {
+  display: inline-block;
+  font-style: normal;
+  animation: tick 0.24s var(--ease) backwards;
+}
+
+/* A phone is paired. */
+.done {
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+  fill: none;
+  stroke: #5fe3d4;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 16px rgb(95 227 212 / 0.7));
+
+  > * {
+    stroke-dasharray: 1;
+    animation: draw 0.55s ease-out backwards;
+  }
+
+  > path {
+    animation: draw 0.3s 0.45s ease-out backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: var(--from, 0 14px);
+  }
+}
+
+/* For what has to be there from the first moment, such as Accept. */
+@keyframes move-in {
+  from {
+    translate: var(--from, 0 14px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: 0.93;
+  }
+}
+
+@keyframes tick {
+  from {
+    opacity: 0.2;
+    translate: 0 -0.14em;
+  }
+}
+
+/* A check that draws itself. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Something went wrong. */
+@keyframes shake {
+  from {
+    opacity: 0;
+    translate: -9px 0;
+  }
+
+  35% {
+    translate: 7px 0;
+  }
+
+  65% {
+    translate: -4px 0;
+  }
+}
+
+@keyframes ring {
+  0%,
+  45%,
+  100% {
+    rotate: 0deg;
+  }
+
+  8%,
+  24% {
+    rotate: 16deg;
+  }
+
+  16%,
+  32% {
+    rotate: -14deg;
+  }
+}
+
+/* A light going out from a dot. */
+@keyframes ping {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}

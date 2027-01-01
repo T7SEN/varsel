@@ -1,0 +1,47 @@
+import { type Page, test } from "@playwright/test";
+export const SECTIONS = ["does", "works", "how", "download", "questions"] as const;
+/** A phone goes on to the app, except with a link to a part of the page. */
+export const home = () => (test.info().project.use.isMobile ? "/#top" : "/");
+
+/** Opens the page and waits until it has settled. */
+export async function open(page: Page, path = home()) {
+  await page.goto(path, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready.then(() => 0));
+  await page.waitForTimeout(250);
+}
+/** Waits until the page stands still. */
+export const still = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((ok) => {
+        // By the clock: on a fast screen, the last pixel of a smooth scroll takes many frames.
+        let y = -1,
+          since = 0,
+          n = 0;
+        const look = (now: number) => {
+          if (scrollY !== y) {
+            y = scrollY;
+            since = now;
+            n = 0;
+          }
+          if (++n > 12 && now - since > 400) ok(y);
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
+export const jump = (page: Page, y: number) =>
+  page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
+/** How much room a section has above and below it, in the space below the menu. */
+export const room = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const e = document.getElementById(id)!,
+      css = getComputedStyle(e),
+      r = e.getBoundingClientRect();
+    const bar = innerWidth > 900 ? 57 : 0;
+    return {
+      above: r.top + parseFloat(css.paddingTop) - bar,
+      below: innerHeight - r.bottom + parseFloat(css.paddingBottom),
+      most: document.documentElement.scrollHeight - innerHeight - scrollY,
+    };
+  }, id);

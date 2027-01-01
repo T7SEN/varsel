@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+
+# The signature covers every byte of the patch file.
+relay/public/patch.json -text
+relay/public/patch.sig binary
