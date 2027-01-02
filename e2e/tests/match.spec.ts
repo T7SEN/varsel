@@ -52,7 +52,7 @@ for (const side of ["phoneSide", "pcSide"] as const) {
     await door.faults.cut(1500);
     // Either the tap got through, or the phone says that it doesn't know.
     await expect(phone.accepted.or(phone.unsure)).toBeVisible({ timeout: 9000 });
-    await expect(phone.page.getByText("PC connected")).toBeVisible();
+    await expect(phone.text("PC connected")).toBeVisible();
     if (game.answer === "None") {
       expect(game.calls()).toEqual([]);
       await phone.button("Accept").click();

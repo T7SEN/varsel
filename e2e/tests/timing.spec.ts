@@ -26,7 +26,7 @@ test("phone asleep for 60 s: correct state within 2 s of waking", async ({
   await asleep;
   await page.clock.fastForward(60_000);
   await expect(phone.button("Cancel queue")).toBeVisible();
-  await expect(page.getByText("PC connected")).toBeVisible();
+  await expect(phone.text("PC connected")).toBeVisible();
   await phone.look("visible");
   await page.clock.resume();
   await expect(phone.title("Champion select is on your PC")).toBeVisible({ timeout: 2000 });

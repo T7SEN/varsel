@@ -40,13 +40,13 @@ test("a card, a champion from the team and a trade", async ({ phone, game }) => 
 
   await phone.tap("Trade with Sable, who has Jinx");
   await phone.tap("Ask for Jinx");
-  await expect(page.getByText("You asked for Jinx")).toBeVisible();
+  await expect(phone.text("You asked for Jinx")).toBeVisible();
   aram.answer(6, false);
   await expect(phone.button("Sable said no")).toBeDisabled();
-  await expect(page.getByText("You asked for Jinx")).toBeHidden();
+  await expect(phone.text("You asked for Jinx")).toBeHidden();
 
   aram.ask(7);
-  await expect(page.getByText("Juniper gets your Irelia")).toBeVisible();
+  await expect(phone.text("Juniper gets your Irelia")).toBeVisible();
   await phone.tap("Accept");
   await expect(page.getByRole("heading", { name: "Akali" })).toBeVisible();
   expect(aram.champion).toBe(84);
@@ -71,7 +71,7 @@ test("the spells of ARAM, and someone who was faster", async ({ phone, game }) =
   await phone.tap("Spells: Flash and Mark");
   await expect(phone.sheet("Spells")).toBeVisible();
   await expect(phone.button("Ignite")).toBeVisible();
-  await expect(page.getByText("Teleport")).toBeHidden();
+  await expect(phone.text("Teleport")).toBeHidden();
   await phone.tap("Close");
   await expect(phone.button("Rune page: Fleet crit")).toBeVisible();
 
@@ -80,7 +80,7 @@ test("the spells of ARAM, and someone who was faster", async ({ phone, game }) =
     if (call === `${TAKE}/39`) aram.loseBench(39, 222);
   };
   await phone.tap("Take Irelia");
-  await expect(page.getByText("Someone else took Irelia first.")).toBeVisible();
+  await expect(phone.text("Someone else took Irelia first.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Twitch" })).toBeVisible();
   await expect(phone.button("Take Jinx")).toBeEnabled();
 });

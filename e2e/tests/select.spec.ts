@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { BAN, Draft, LANE_SWAP, PICK, WEAR, knowChampions } from "../src/draft";
 import { type Game, type Phone, expect, test, turnOn } from "../src/harness";
 import { CRIT, POKE, RunePages } from "../src/runes";
@@ -14,6 +15,16 @@ async function select(phone: Phone, game: Game) {
   return draft;
 }
 
+/** A version that the published patch file calls checked. */
+function checkedVersion() {
+  const file = new URL("../../relay/public/patch.json", import.meta.url);
+  const { versions } = JSON.parse(readFileSync(file, "utf8")) as {
+    versions: Record<string, { champSelectChecked: boolean }>;
+  };
+  const patch = Object.keys(versions).find((patch) => versions[patch]?.champSelectChecked);
+  return patch ? `${patch}.1.1` : null;
+}
+
 const choices = (game: Game) =>
   game.league.calls
     .filter(({ call }) => call.startsWith("PATCH"))
@@ -24,7 +35,7 @@ test("ban, pick, lock in", async ({ phone, game }) => {
   await expect(phone.title("Pick your champion!")).toBeVisible();
   await expect(phone.page.getByRole("banner").getByText("Unchecked patch")).toBeVisible();
   await phone.tap("Twitch");
-  await expect(phone.page.getByText("Your team sees Twitch")).toBeVisible();
+  await expect(phone.text("Your team sees Twitch")).toBeVisible();
 
   draft.bans();
   await expect(phone.title("Ban a champion!")).toBeVisible();
@@ -70,12 +81,12 @@ test("spells, a skin and a swap", async ({ phone, game }) => {
   await phone.tap("Swap with Sable");
   await page.waitForTimeout(600);
   await page.getByRole("button", { name: /You would play Jungle/ }).click();
-  await expect(page.getByText("You asked for a lane swap")).toBeVisible();
+  await expect(phone.text("You asked for a lane swap")).toBeVisible();
   await phone.tap("Take it back");
-  await expect(page.getByText("You asked for a lane swap")).toBeHidden();
+  await expect(phone.text("You asked for a lane swap")).toBeHidden();
 
   draft.offerLane();
-  await expect(page.getByText("You would play Jungle")).toBeVisible();
+  await expect(phone.text("You would play Jungle")).toBeVisible();
   await phone.tap("Accept");
   await expect(phone.button("Accept")).toBeHidden();
   await expect(page.getByRole("listitem").nth(1)).toContainText("Jungle");
@@ -107,11 +118,11 @@ test("rune pages", async ({ phone, game }) => {
   const pages = new RunePages(game.league);
   pages.recommend(29, POKE);
   await phone.tap("Twitch");
-  await expect(page.getByText("Your team sees Twitch")).toBeVisible();
+  await expect(phone.text("Your team sees Twitch")).toBeVisible();
 
   await phone.tap("Rune page: Fleet crit");
   await expect(phone.sheet("Runes")).toBeVisible();
-  await expect(page.getByText("Recommended for Twitch, Bot")).toBeVisible();
+  await expect(phone.text("Recommended for Twitch, Bot")).toBeVisible();
   await phone.tap("Summon Aery");
   await expect(phone.button("Summon Aery")).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => pages.runes).toEqual(POKE);
@@ -134,7 +145,7 @@ test("rune pages", async ({ phone, game }) => {
   // The list of champions behind the sheet has a button with this name too.
   const made = phone.sheet("Runes").getByRole("button", { name: "Twitch", exact: true });
   await expect(made).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("All your page slots are taken.")).toBeVisible();
+  await expect(phone.text("All your page slots are taken.")).toBeVisible();
 
   await phone.tap("Edit Old page");
   await phone.tap("Delete Old page");
@@ -156,7 +167,10 @@ test("a lock-in that League ignores says so, and a cut keeps the clock", async (
   await expect(phone.title("Pick your champion!")).toBeVisible();
   draft.bans();
   draft.othersPick();
+  // The title for the player's turn is the same as before the bans.
+  await expect(phone.title("Sable is picking")).toBeVisible();
   draft.myPick();
+  await expect(phone.title("Pick your champion!")).toBeVisible();
   await phone.tap("Jinx");
   draft.ignores = true;
   await phone.tap("Lock in Jinx");
@@ -165,13 +179,41 @@ test("a lock-in that League ignores says so, and a cut keeps the clock", async (
 
   const cut = phoneSide.faults.cut(9000);
   await expect(phone.lostBar).toBeVisible({ timeout: 7000 });
-  await expect(phone.page.getByText("Pick there if you can.")).toBeVisible();
+  await expect(phone.text("Pick there if you can.")).toBeVisible();
   const clock = phone.page.getByRole("timer");
   const before = await clock.textContent();
   await expect(clock).toHaveText(/^0:\d\d$/);
   await expect(clock).not.toHaveText(before ?? "");
-  await expect(phone.page.getByText("Jinx was selected")).toBeVisible();
+  await expect(phone.text("Jinx was selected")).toBeVisible();
   await cut;
   await expect(phone.lostBar).toBeHidden({ timeout: 5000 });
   await expect(phone.button("Lock in Jinx")).toBeEnabled();
+});
+
+test.describe("on a patch that was checked", () => {
+  const version = checkedVersion();
+  test.use({ version });
+
+  test("picking works without turning anything on", async ({ phone, game }) => {
+    test.skip(!version, "no patch is checked right now");
+    knowChampions(game.league);
+    await expect(phone.text("You'll need your PC for champion select.")).toBeHidden();
+    game.queue();
+    game.matchFound();
+    await phone.button("Accept").click();
+    await expect(phone.accepted).toBeVisible();
+    const draft = new Draft(game.league);
+    game.champSelect();
+    await expect(phone.title("Pick your champion!")).toBeVisible();
+    await expect(phone.page.getByRole("banner").getByText("Unchecked patch")).toBeHidden();
+    draft.bans();
+    await expect(phone.title("Ban a champion!")).toBeVisible();
+    await phone.tap("Akali");
+    await phone.tap("Ban Akali");
+    await expect(phone.title("Waiting for others")).toBeVisible();
+    expect(choices(game)).toEqual([
+      [BAN, { championId: 84 }],
+      [BAN, { championId: 84, completed: true }],
+    ]);
+  });
 });

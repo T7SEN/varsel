@@ -161,6 +161,11 @@ export class Phone {
     await this.button(name).click();
   }
 
+  /** What the screen says. For a moment, a copy of the old one can still be on its way out. */
+  text(text: string) {
+    return this.page.getByText(text).and(this.page.locator(":not([data-ghost] *)"));
+  }
+
   title(name: string) {
     return this.page.getByRole("heading", { level: 1, name });
   }
@@ -193,6 +198,8 @@ export class Phone {
 }
 
 interface Desk {
+  /** League's version, if it matters for the test. */
+  version: string | null;
   /** Where the relay is. Most tests share one. */
   relay: () => string;
   game: Game;
@@ -235,8 +242,10 @@ export const test = base.extend<Desk>({
     const { VARSEL_RELAY = "" } = process.env;
     await use(() => VARSEL_RELAY);
   },
-  game: async ({}, use) => {
+  version: [null, { option: true }],
+  game: async ({ version }, use) => {
     const league = await League.start();
+    if (version) league.push("/system/v1/builds", { version });
     const game = new Game(league);
     await use(game);
     game.stopCheck();
@@ -270,8 +279,11 @@ export const test = base.extend<Desk>({
       const phone = new Phone(page, () => pc.log());
       await expect(phone.button("Find match")).toBeEnabled({ timeout: 15_000 });
       await use(phone);
-      expect(blocked, "the page needs something its rules don't allow").toEqual([]);
       works = info.status === info.expectedStatus;
+      // After a failure, the picture of the screen would count as well, and hide what went wrong.
+      if (works) works = blocked.length === 0;
+      else blocked.length = 0;
+      expect(blocked, "the page needs something its rules don't allow").toEqual([]);
     } finally {
       if (!works) await keep(info, { page, pc, game, said });
       pc.stop();
@@ -289,18 +301,18 @@ export const testWithOwnRelay = test.extend<{ own: Relay }>({
   relay: async ({ own }, use) => use(() => own.url),
 });
 
-/** Nobody has checked this League version, so the player has to turn picking on. */
+/** Nobody ever checks the stand-in's League version, so the player has to turn picking on. */
 export async function turnOn(phone: Phone) {
   const { page } = phone;
-  await expect(page.getByText("You'll need your PC for champion select.")).toBeVisible();
+  await expect(phone.text("You'll need your PC for champion select.")).toBeVisible();
   await phone.tap("Settings");
   // Settings ignores touches for its first half second, like every screen that a tap opens.
   await page.waitForTimeout(600);
   await page.getByRole("switch", { name: "Use it on this patch" }).click();
-  await expect(page.getByText("you could get a dodge penalty")).toBeVisible();
+  await expect(phone.text("you could get a dodge penalty")).toBeVisible();
   await phone.tap("Turn on");
   await expect(page.getByRole("switch", { name: "Use it on this patch" })).toBeChecked();
   await expect(phone.sheet("Use it on this patch?")).toBeHidden();
   await phone.button("Back").click();
-  await expect(page.getByText("You'll need your PC for champion select.")).toBeHidden();
+  await expect(phone.text("You'll need your PC for champion select.")).toBeHidden();
 }

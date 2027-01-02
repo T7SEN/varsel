@@ -28,7 +28,7 @@ use varsel_lcu::{
 };
 use varsel_protocol::{Action, ActionStatus, Change, Lane, LobbyView, PcMsg, Phase, RemoteState};
 
-const WAIT: Duration = Duration::from_secs(3);
+const WAIT: Duration = Duration::from_secs(10);
 
 fn start(fake: &FakeClient) -> Live {
     let (api, events) = Link::start(LinkConfig {

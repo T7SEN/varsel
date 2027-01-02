@@ -23,20 +23,36 @@ export async function faults(page: Page): Promise<string[]> {
   });
 }
 
-/** Waits for everything that's fading or moving, such as the menu's background after a scroll. */
+/**
+ * Waits for everything that's fading or moving, such as the menu's background after a scroll. It
+ * looks again and again, because Safari's engine doesn't always say when an animation has ended.
+ */
 const settled = (page: Page) =>
   page.evaluate(async () => {
-    const frame = () => new Promise(requestAnimationFrame);
-    // The first frame tells the page about the scroll, and the next ones start what it changes.
-    for (let quiet = 0; quiet < 3; quiet += 1) {
-      await frame();
-      const moving = document.getAnimations().filter((one) => {
+    // Without a screen, the browser can also stop drawing for a while.
+    const frame = () =>
+      new Promise((done) => {
+        requestAnimationFrame(done);
+        setTimeout(done, 500);
+      });
+    const moving = () =>
+      document.getAnimations().filter((one) => {
         const ends = Number(one.effect?.getComputedTiming().endTime);
         return one.playState === "running" && Number.isFinite(ends);
       });
-      if (moving.length === 0) continue;
-      await Promise.allSettled(moving.map((one) => one.finished));
-      quiet = -1;
+    const start = performance.now();
+    // The first frame tells the page about the scroll, and the next ones start what it changes.
+    for (let quiet = 0; quiet < 3; quiet += 1) {
+      await frame();
+      const left = moving();
+      if (left.length > 0) quiet = -1;
+      if (left.length > 0 && performance.now() - start > 15_000) {
+        const names = left.map((one) => {
+          const { target } = one.effect as KeyframeEffect;
+          return `${target?.tagName}.${target?.className} at ${one.currentTime}`;
+        });
+        throw new Error(`still moving after 15 s: ${names.join(", ")}`);
+      }
     }
   });
 

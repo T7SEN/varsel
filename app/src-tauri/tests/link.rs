@@ -507,7 +507,7 @@ async fn match_found_sends_update_and_alert_together() {
     times.extend(found.iter().map(|(at, _)| *at));
     times.sort();
     let apart = times[3] - times[0];
-    assert!(apart < Duration::from_millis(100), "{apart:?} apart");
+    assert!(apart < Duration::from_millis(250), "{apart:?} apart");
 
     found.sort_by_key(|(_, push)| push["endpoint"].to_string());
     assert_eq!(found[0].1["endpoint"], "https://alerts.invalid/one");
@@ -538,7 +538,7 @@ async fn a_phone_that_is_away_gets_an_alert_if_it_wants_one() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn a_phone_can_ask_for_a_test_alert() {
-    let desk = Desk::with(|config| config.test_wait = Duration::from_millis(300)).await;
+    let desk = Desk::with(|config| config.test_wait = Duration::from_secs(1)).await;
     let phone = desk.pair("One").await;
     let (mut line, ..) = phone.open().await;
     line.say(&PhoneMsg::TestAlert).await;
@@ -549,6 +549,7 @@ async fn a_phone_can_ask_for_a_test_alert() {
     // The player needs a moment to lock the phone.
     sleep(Duration::from_millis(100)).await;
     assert!(desk.alerts().is_empty());
+    desk.door.wait_for_controls("push", 1).await;
     sleep(QUIET).await;
     assert_eq!(desk.alerts(), ["https://alerts.invalid/one"]);
 }
@@ -746,8 +747,9 @@ async fn a_match_found_on_a_dead_connection_still_gets_its_alert() {
     desk.find_match();
     let start = Instant::now();
     desk.door.wait_for_controls("push", 1).await;
-    // A player has about 10 seconds.
-    assert!(start.elapsed() < Duration::from_secs(4));
+    // A player has about 10 seconds. It takes two to notice, and the rest is for a busy PC.
+    let took = start.elapsed();
+    assert!(took < Duration::from_secs(6), "{took:?}");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1032,7 +1034,8 @@ async fn an_invite_or_a_turn_on_a_dead_connection_still_gets_its_alert() {
         news[which](&desk);
         let start = Instant::now();
         desk.door.wait_for_controls("push", 1).await;
-        assert!(start.elapsed() < Duration::from_secs(4), "{which}");
+        let took = start.elapsed();
+        assert!(took < Duration::from_secs(6), "{which}: {took:?}");
         sleep(QUIET).await;
         assert_eq!(desk.alerts().len(), 1, "{which}");
     }

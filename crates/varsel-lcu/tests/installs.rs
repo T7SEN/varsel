@@ -45,7 +45,7 @@ async fn with_two_installs_open_the_one_with_a_working_lockfile_is_used() {
             process_name: NAME.into(),
             ..LinkConfig::new(vec![])
         });
-        let first = tokio::time::timeout(Duration::from_secs(3), events.recv()).await;
+        let first = tokio::time::timeout(Duration::from_secs(10), events.recv()).await;
         assert!(matches!(first, Ok(Some(LinkEvent::Connected { .. }))));
         fs::remove_file(lockfile).unwrap();
     }

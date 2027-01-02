@@ -12,7 +12,6 @@ const spell = (id: number, name: string, cooldown: number) => ({
   summonerLevel: 1,
 });
 const LISTS = {
-  "/system/v1/builds": { version: "16.24.848.5056" },
   "/lol-game-data/assets/v1/champion-summary.json": [
     { id: -1, name: "None", alias: "None" },
     { id: 29, name: "Twitch", alias: "Twitch" },

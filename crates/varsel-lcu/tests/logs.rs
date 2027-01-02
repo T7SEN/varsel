@@ -36,7 +36,7 @@ async fn the_password_never_reaches_a_log() {
         process_name: FakeClient::process_name(),
         ..LinkConfig::new(vec![])
     });
-    let first = tokio::time::timeout(Duration::from_secs(3), events.recv()).await;
+    let first = tokio::time::timeout(Duration::from_secs(10), events.recv()).await;
     assert!(matches!(first, Ok(Some(LinkEvent::Connected { .. }))));
 
     let lockfile = std::fs::read_to_string(fake.lockfile()).unwrap();

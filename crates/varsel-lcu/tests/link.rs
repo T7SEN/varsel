@@ -37,7 +37,7 @@ fn start(fake: &FakeClient) -> (Arc<dyn ClientApi>, Events) {
 fn next(events: &mut Events) -> impl Future<Output = LinkEvent> {
     let caller = std::panic::Location::caller();
     async move {
-        match timeout(Duration::from_secs(3), events.recv()).await {
+        match timeout(Duration::from_secs(10), events.recv()).await {
             Ok(Some(event)) => event,
             other => panic!("no event at {caller}: {other:?}"),
         }

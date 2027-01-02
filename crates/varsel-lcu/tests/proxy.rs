@@ -24,7 +24,7 @@ fn a_system_proxy_never_sees_the_password() {
             process_name: FakeClient::process_name(),
             ..LinkConfig::new(vec![])
         });
-        let first = tokio::time::timeout(Duration::from_secs(3), events.recv()).await;
+        let first = tokio::time::timeout(Duration::from_secs(10), events.recv()).await;
         assert!(matches!(first, Ok(Some(LinkEvent::Connected { .. }))));
     });
     assert!(proxy.accept().is_err(), "the proxy got a connection");

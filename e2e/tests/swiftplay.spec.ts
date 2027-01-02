@@ -44,7 +44,7 @@ test("two picks, then the queue", async ({ phone, game }) => {
   await phone.button("Accept").click();
   await expect(phone.accepted).toBeVisible();
   game.champSelect();
-  await expect(page.getByText("Your picks are set.")).toBeVisible();
+  await expect(phone.text("Your picks are set.")).toBeVisible();
 });
 
 test("an invite with a Riot ID", async ({ phone, game }) => {

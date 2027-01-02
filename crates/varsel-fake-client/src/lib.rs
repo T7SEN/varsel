@@ -21,7 +21,8 @@ use varsel_lcu::ClientCall;
 
 /// Where the client says which version it is.
 const VERSION_PATH: &str = "/system/v1/builds";
-pub const VERSION: &str = "16.24.848.5056";
+/// No real League version, so the patch file never says anything about it.
+pub const VERSION: &str = "99.24.848.5056";
 
 /// What the fake answers to a command.
 #[derive(Clone, Debug)]
@@ -213,7 +214,7 @@ async fn launch() -> (Arc<State>, u16, JoinHandle<()>) {
         password,
         ..State::default()
     });
-    let version = json!({ "branch": "Releases/16.24", "version": VERSION });
+    let version = json!({ "branch": "Releases/99.24", "version": VERSION });
     state
         .data
         .lock()

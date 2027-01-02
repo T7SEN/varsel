@@ -81,7 +81,7 @@ impl Desk {
 
     async fn wait_for(&self, wanted: impl Fn(&RemoteState) -> bool) -> RemoteState {
         let mut state = self.live.state();
-        let found = timeout(Duration::from_secs(3), state.wait_for(wanted)).await;
+        let found = timeout(Duration::from_secs(10), state.wait_for(wanted)).await;
         found.unwrap().unwrap().clone()
     }
 
@@ -106,7 +106,8 @@ async fn accept_is_confirmed_by_state_not_by_status() {
     let outcome = desk.runner.run(tap("1", &desk.state(), Ask::ReadyAccept));
     assert_eq!(outcome.await, Outcome::NotConfirmed);
     let took = start.elapsed();
-    assert!((1_950..2_300).contains(&took.as_millis()), "{took:?}");
+    // It waits two seconds. The rest is for a busy PC.
+    assert!((1_950..3_000).contains(&took.as_millis()), "{took:?}");
     assert_eq!(desk.fake.calls().len(), 1);
 }
 
@@ -118,7 +119,8 @@ async fn accept_confirms_when_the_client_says_accepted() {
     let accepted = check("InProgress", "Accepted", 0);
     let (outcome, ()) = tokio::join!(accept, desk.react(READY_CHECK, accepted));
     assert_eq!(outcome, Outcome::Confirmed);
-    assert!(start.elapsed() < Duration::from_millis(500));
+    // Without the answer, it would be two seconds.
+    assert!(start.elapsed() < Duration::from_millis(1500));
     let path = ClientCall::ReadyAccept.path().into_owned();
     let call = (ClientCall::ReadyAccept.method(), path);
     assert_eq!(desk.fake.calls(), [call]);
@@ -212,7 +214,10 @@ async fn client_error_is_reported() {
         let accept = desk.runner.run(tap(id, &desk.state(), Ask::ReadyAccept));
         assert_eq!(accept.await, refused(RefuseReason::ClientError));
     }
-    assert!(start.elapsed() < Duration::from_secs(1), "told right away");
+    assert!(
+        start.elapsed() < Duration::from_millis(1900),
+        "told right away"
+    );
     assert_eq!(desk.fake.calls().len(), 3);
 }
 

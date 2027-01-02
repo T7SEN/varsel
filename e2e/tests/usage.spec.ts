@@ -60,8 +60,8 @@ test("a day of the free plan is enough for 1,000 matches", async ({
   expect(doors.map(({ opened }) => opened)).toEqual(connections);
 
   phoneSide.faults.hangUp();
-  await expect(phone.page.getByText("PC connected")).toBeHidden();
-  await expect(phone.page.getByText("PC connected")).toBeVisible();
+  await expect(phone.text("PC connected")).toBeHidden();
+  await expect(phone.text("PC connected")).toBeVisible();
   count("reconnect");
 
   const { queue = 0, match = 0, "champion select": select = 0, reconnect = 0 } = counts;

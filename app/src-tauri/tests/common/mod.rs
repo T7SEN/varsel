@@ -241,6 +241,16 @@ impl Door {
         .collect()
     }
 
+    /// What the PC told the relay, and how long ago. Another "pc" means that it connected again.
+    fn story(&self) -> String {
+        let sent = self.sent().into_iter();
+        let lines = sent.filter_map(|(at, sent)| match sent {
+            Sent::Control(value) => Some(format!("{:.1?} {}", at.elapsed(), value["t"])),
+            Sent::Sealed(_) => None,
+        });
+        lines.collect::<Vec<_>>().join(", ")
+    }
+
     /// Waits longer than for other things, because an alert that failed is sent again only later.
     pub async fn wait_for_controls(&self, kind: &str, count: usize) -> Vec<(Instant, Value)> {
         let start = Instant::now();
@@ -249,7 +259,11 @@ impl Door {
             if found.len() >= count {
                 return found;
             }
-            assert!(start.elapsed() < 2 * WAIT, "{kind}: {found:?}");
+            assert!(
+                start.elapsed() < 2 * WAIT,
+                "no {kind} {count}: {}",
+                self.story()
+            );
             tokio::time::sleep(Duration::from_millis(5)).await;
         }
     }
@@ -528,9 +542,18 @@ impl Phone {
         }
     }
 
+    /// The code is only just there. No person scans it that fast, so the relay may not have heard
+    /// of it yet.
     pub async fn scan(&self, invite: &Invite) -> Line {
-        let start = qr_pair_start(&self.id, invite).unwrap();
-        self.meet(&invite.slot, start).await.unwrap()
+        let start = Instant::now();
+        loop {
+            let handshake = qr_pair_start(&self.id, invite).unwrap();
+            if let Some(line) = self.meet(&invite.slot, handshake).await {
+                return line;
+            }
+            assert!(start.elapsed() < WAIT, "the relay never opened the slot");
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
     }
 
     pub async fn type_code(&self, code: &str) -> Option<Line> {
