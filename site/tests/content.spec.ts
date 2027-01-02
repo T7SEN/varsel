@@ -145,7 +145,9 @@ test("the questions open one at a time, with the mouse and the keyboard", async 
         .filter((i) => i >= 0),
     );
   expect(await opened()).toEqual([0]);
-  const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+  // The exact height. Rounded, a sixteenth of a pixel could already look like a whole one.
+  const height = () => page.evaluate(() => document.documentElement.getBoundingClientRect().height);
+  const tall = await height();
   const all = page.locator("summary");
   await expect(all).toHaveCount(7);
   for (let i = 1; i < 7; i++) {
@@ -153,7 +155,7 @@ test("the questions open one at a time, with the mouse and the keyboard", async 
     await page.waitForTimeout(350);
     expect(await opened()).toEqual([i]);
     await expect(page.locator("details p").nth(i)).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(tall);
+    expect(Math.abs((await height()) - tall)).toBeLessThan(0.5);
   }
   await all.nth(2).focus();
   const y = await still(page);

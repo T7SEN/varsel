@@ -90,13 +90,14 @@ test("a lost tap doesn't count for the next match", async ({ phone, phoneSide, g
   game.queue();
   game.matchFound();
   await expect(phone.button("Accept")).toBeEnabled();
-  // A click waits until Accept has stopped growing. The real one has to come during the cut.
-  await phone.button("Accept").click({ trial: true });
-  const cut = phoneSide.faults.cut(600);
+  // The tap has to come during the cut, however slow the computer is.
+  let signal = () => {};
+  const cut = phoneSide.faults.cut(new Promise((back) => (signal = back)));
   await phone.button("Accept").click();
   game.queue();
   await phone.page.waitForTimeout(200);
   game.matchFound();
+  signal();
   await cut;
   await expect(phone.lostBar).toBeHidden({ timeout: 5000 });
   await expect(phone.button("Accept")).toBeVisible();

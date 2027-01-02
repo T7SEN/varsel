@@ -85,13 +85,16 @@ export class Door {
   /** What a test can do to this side's connection. */
   readonly faults = {
     /**
-     * Nothing gets through for this long, and nobody is told. That's what a lost signal is like.
-     * Afterward, the connections from before are gone. With `silent`, nobody is told that either.
+     * Nothing gets through for this long, or until this has happened, and nobody is told. That's
+     * what a lost signal is like. Afterward, the connections from before are gone. With `silent`,
+     * nobody is told that either.
      */
-    cut: async (ms: number, after: "ended" | "silent" = "ended") => {
+    cut: async (time: number | Promise<void>, after: "ended" | "silent" = "ended") => {
       const before = [...this.lines];
-      this.deadUntil = performance.now() + ms;
-      await new Promise((done) => setTimeout(done, ms));
+      this.deadUntil = typeof time === "number" ? performance.now() + time : Infinity;
+      if (typeof time === "number") await new Promise((done) => setTimeout(done, time));
+      else await time;
+      this.deadUntil = Math.min(this.deadUntil, performance.now());
       for (const line of before) {
         if (after === "ended") line.end();
         else line.silence();
