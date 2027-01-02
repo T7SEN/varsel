@@ -1,9 +1,9 @@
 {
-  "issued": 1798762555,
+  "issued": 1798894363,
   "versions": {
     "16.24": {
       "off": [],
-      "champSelectChecked": false
+      "champSelectChecked": true
     }
   }
 }
