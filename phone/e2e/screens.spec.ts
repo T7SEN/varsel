@@ -585,6 +585,34 @@ test("a long list starts with the champions that fit", async ({ page }) => {
   await expect(page.locator(".pool .champion")).toHaveCount(180);
 });
 
+test("a tap counts even if the picture under it changes", async ({ page }) => {
+  // The picture fails to load while the finger is down, and a letter takes its place.
+  const fail: (() => void)[] = [];
+  await page.route("https://ddragon.leagueoflegends.com/**", async (route) => {
+    await new Promise<void>((done) => fail.push(done));
+    await route.abort();
+  });
+  const choosing = picking["select: pick, nothing chosen"]!;
+  const league = { version: "16.24.1.1", modes };
+  await open(page, { ...choosing, state: { ...choosing.state, league } });
+  const champion = page.locator(".pool").getByRole("button", { name: "Alistar", exact: true });
+  const picture = champion.locator("img");
+  await expect(picture).toBeVisible();
+  await champion.evaluate((button) => {
+    button.addEventListener("click", () => button.setAttribute("data-tapped", ""));
+  });
+  // It slides into place first.
+  await page.waitForTimeout(600);
+  const box = await picture.boundingBox();
+  if (!box) throw new Error("no picture");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  for (const done of fail) done();
+  await expect(picture).toBeHidden();
+  await page.mouse.up();
+  await expect(champion).toHaveAttribute("data-tapped");
+});
+
 test("the search and its button fit above the keyboard", async ({ page }) => {
   await open(page, pickNow);
   await look(page);

@@ -43,6 +43,11 @@
     user-select: none;
   }
 
+  /* A tap is lost if what the finger touched is gone before it lifts, like a picture that fails. */
+  button * {
+    pointer-events: none;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-text);
     outline-offset: 3px;
