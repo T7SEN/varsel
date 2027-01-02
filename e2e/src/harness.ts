@@ -29,6 +29,12 @@ const LOBBY_BODY = {
   restrictions: [],
 };
 
+/** One dark pixel. */
+const PICTURE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPgklIAAAB2AEU0NKbhAAAAAElFTkSuQmCC",
+  "base64",
+);
+
 export type Answer = "None" | "Accepted" | "Declined";
 
 /**
@@ -274,6 +280,11 @@ export const test = base.extend<Desk>({
     let works = false;
     try {
       await page.addInitScript(() => localStorage.setItem("asked", "yes"));
+      // The real pictures depend on the internet, and there are none for the stand-in's version.
+      const browser = page.context();
+      await browser.route("https://ddragon.leagueoflegends.com/**", (route) =>
+        route.fulfill({ contentType: "image/png", body: PICTURE }),
+      );
       const link = pc.invites.at(-1) ?? "";
       await page.goto(`${phoneSide.url}/app${link.slice(link.indexOf("#"))}`);
       const phone = new Phone(page, () => pc.log());

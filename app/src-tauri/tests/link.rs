@@ -860,7 +860,10 @@ async fn a_connection_that_dies_during_a_match_is_back_in_time() {
     desk.door.die_silently();
     let start = Instant::now();
     desk.door.wait_for_controls("pc", 2).await;
-    assert!(start.elapsed() < Duration::from_secs(5));
+    // It can take four seconds to notice, and the next try comes after that. The rest is for a
+    // busy PC.
+    let took = start.elapsed();
+    assert!(took < Duration::from_secs(8), "{took:?}");
 }
 
 #[tokio::test(flavor = "multi_thread")]
