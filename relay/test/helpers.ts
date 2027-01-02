@@ -90,10 +90,11 @@ export class Socket {
     this.wake();
   }
 
+  /** Waits long enough for a slow computer. This isn't about how fast the relay is. */
   async next(): Promise<Seen> {
-    const end = performance.now() + 2000;
+    const end = performance.now() + 10_000;
     while (this.seen.length === 0) {
-      if (performance.now() > end) throw new Error("nothing came within 2 seconds");
+      if (performance.now() > end) throw new Error("nothing came within 10 seconds");
       await new Promise<void>((done) => {
         this.wake = done;
         setTimeout(done, 100);

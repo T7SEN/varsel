@@ -32,14 +32,17 @@ const PHONE = base64url(crypto.getRandomValues(new Uint8Array(32)));
 let sent: Sent[] = [];
 let answer: (to: string) => Response | Promise<Response>;
 let logged: unknown[] = [];
+let minute = Math.floor(Date.now() / 60_000);
 
 /** Stands in for Google and Apple, so no test reaches the internet. */
 beforeEach(() => {
   sent = [];
   logged = [];
   answer = () => new Response(null, { status: 201 });
-  // Every test gets its own minute, so they don't share a limit.
-  vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 60_000 });
+  // Every test starts a minute of its own, so they don't share a limit, and none of them runs into
+  // the next one.
+  minute += 1;
+  vi.useFakeTimers({ toFake: ["Date"], now: minute * 60_000 });
   vi.spyOn(globalThis, "fetch").mockImplementation(async (to, init = {}) => {
     const body = new Uint8Array(init.body as Uint8Array);
     sent.push({ to: String(to), headers: new Headers(init.headers), body, init });

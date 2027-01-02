@@ -12,6 +12,8 @@ const point = Buffer.concat([
 ]);
 
 export default defineConfig({
+  // A test can take a few seconds on a slow computer.
+  test: { testTimeout: 30_000 },
   plugins: [
     {
       // The relay checks its private key against the public one that phones get.
