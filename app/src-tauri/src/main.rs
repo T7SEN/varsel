@@ -201,19 +201,21 @@ fn start(app: &AppHandle, folder: PathBuf) -> Result<(), Box<dyn std::error::Err
         "Varsel"
     };
     let autostart = Autostart::new(name, std::env::current_exe()?, &folder);
-    autostart.restore();
-    app.manage(autostart);
     let varsel = keep_trying(&START_AGAIN, || {
         let config = config(folder.clone());
         tauri::async_runtime::block_on(async { Varsel::start(config) })
     })?;
     let mut view = varsel.view();
     let found = varsel.found();
+    let first = found == Found::Nothing;
+    let installed = !cfg!(debug_assertions) && test_folder().is_none();
+    autostart.begin(first && installed);
+    app.manage(autostart);
     let prefs = Prefs::open(&folder);
     let (switches, damaged) = (prefs.switches(), prefs.damaged());
     varsel.allow_phone_control(switches.phone_control);
     // Only an installed Varsel can be replaced.
-    let updates = if !cfg!(debug_assertions) && test_folder().is_none() {
+    let updates = if installed {
         updates::start(app, &varsel, &folder)
     } else {
         Updates::never()
@@ -234,7 +236,6 @@ fn start(app: &AppHandle, folder: PathBuf) -> Result<(), Box<dyn std::error::Err
         notify(app, "Check Varsel's settings", text);
     }
 
-    let first = found == Found::Nothing;
     if NextStart::opens(NextStart::take(&folder), first, switches.start_in_tray) {
         open_window(app, Page::Usual);
     }

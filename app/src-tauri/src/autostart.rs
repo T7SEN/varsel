@@ -60,12 +60,13 @@ impl Autostart {
         }
     }
 
-    /// Puts back an entry that went away with an old version. One that was turned off in Task
-    /// Manager is still there, and stays off.
-    pub fn restore(&self) {
-        if self.wanted.exists() && !self.exists() {
+    /// For every start of Varsel. The very `first` one turns this on, because a phone only reaches
+    /// a PC that Varsel runs on. Later ones put back an entry that went away with an old version.
+    /// One that was turned off in Task Manager is still there, and stays off.
+    pub fn begin(&self, first: bool) {
+        if (first || self.wanted.exists()) && !self.exists() {
             // The switch in the settings shows whether it worked.
-            let _ = self.add();
+            let _ = self.set(true);
         }
     }
 
@@ -166,26 +167,48 @@ mod tests {
         autostart.set(true).unwrap();
         pc.turn_off_in_task_manager();
         assert!(!autostart.is_on());
-        autostart.restore();
+        autostart.begin(false);
         assert!(!autostart.is_on());
         autostart.set(true).unwrap();
         assert!(autostart.is_on());
     }
 
     #[test]
+    fn is_on_from_the_very_first_start() {
+        let pc = Pc::new("first");
+        let autostart = pc.autostart();
+        autostart.begin(true);
+        assert!(autostart.is_on());
+        // Turned off by the player, it stays off.
+        autostart.set(false).unwrap();
+        autostart.begin(false);
+        assert!(!autostart.is_on());
+    }
+
+    #[test]
+    fn a_first_start_doesnt_change_what_task_manager_says() {
+        let pc = Pc::new("first-off");
+        let autostart = pc.autostart();
+        autostart.set(true).unwrap();
+        pc.turn_off_in_task_manager();
+        autostart.begin(true);
+        assert!(!autostart.is_on());
+    }
+
+    #[test]
     fn comes_back_after_a_new_version_was_installed_by_hand() {
         let pc = Pc::new("restore");
         let autostart = pc.autostart();
-        autostart.restore();
+        autostart.begin(false);
         assert!(!autostart.is_on());
         autostart.set(true).unwrap();
         pc.remove_entry();
         assert!(!autostart.is_on());
-        autostart.restore();
+        autostart.begin(false);
         assert!(autostart.is_on());
         // Turned off by the player, it stays off.
         autostart.set(false).unwrap();
-        autostart.restore();
+        autostart.begin(false);
         assert!(!autostart.is_on());
     }
 }
