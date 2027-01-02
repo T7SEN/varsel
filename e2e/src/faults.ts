@@ -47,6 +47,7 @@ export class Door {
   private readonly address = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`;
   private wait = 0;
   private toDrop = 0;
+  private dropsAny = true;
   private deadUntil = 0;
   /** Tried to connect while there was no signal. */
   private readonly unheard = new Set<Duplex>();
@@ -110,9 +111,13 @@ export class Door {
     delay: (ms: number) => {
       this.wait = ms;
     },
-    /** Loses the next messages, in either direction, and lets the ones after them through. */
-    dropNext: (n: number) => {
+    /**
+     * Loses the next messages, and lets the ones after them through. That's in either direction, or
+     * only what the PC says to the phone.
+     */
+    dropNext: (n: number, which: "any" | "toPhone" = "any") => {
       this.toDrop = n;
+      this.dropsAny = which === "any";
     },
     /** Ends every connection at once, and both sides notice. */
     hangUp: () => {
@@ -121,9 +126,11 @@ export class Door {
   };
 
   /** How long to hold a message back. Null if it's lost. */
-  held(): number | null {
+  held(toRelay: boolean): number | null {
     if (this.dead) return null;
-    if (this.toDrop > 0) {
+    // The phone's door has the app. What the PC says comes out of the relay there.
+    const toPhone = toRelay === !this.options.app;
+    if (this.toDrop > 0 && (toPhone || this.dropsAny)) {
       this.toDrop -= 1;
       return null;
     }
@@ -204,7 +211,7 @@ class Line {
       else to.once("open", done);
     });
     from.on("message", (data, isBinary) => {
-      const wait = this.door.held();
+      const wait = this.door.held(to === this.far);
       if (wait === null || this.silent) return;
       later(wait, () => {
         const send = () => {

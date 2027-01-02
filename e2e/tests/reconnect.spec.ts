@@ -68,7 +68,8 @@ for (const side of ["phoneSide", "pcSide"] as const) {
     pcSide,
   }) => {
     const door = { phoneSide, pcSide }[side];
-    door.faults.dropNext(2);
+    // The phone has just introduced itself. Without that, its PC would only hang up.
+    door.faults.dropNext(2, "toPhone");
     game.queue();
     await phone.page.waitForTimeout(300);
     game.matchFound();
