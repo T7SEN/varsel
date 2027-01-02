@@ -57,6 +57,21 @@ function catchWarnings() {
   return sent;
 }
 
+test("a phone that leaves doesn't make its PC too fast", async () => {
+  const { pcSocket, phoneSocket, conn } = await pairOfDevices();
+  // All in the same second, because the clock stands still. This is fine for a PC with one phone.
+  for (let i = 0; i < 40; i++) pcSocket.sendTo(conn, bytes(1));
+  for (let i = 0; i < 40; i++) await phoneSocket.next();
+  phoneSocket.close();
+  expect(await pcSocket.next()).toEqual({ t: "peerClosed", conn });
+  // It can't know yet that the phone is gone.
+  pcSocket.sendTo(conn, bytes(1));
+  await pcSocket.quiet();
+  // It still can't send without a limit.
+  for (let i = 0; i < 30; i++) pcSocket.sendTo(conn, bytes(1));
+  await pcSocket.refused("rate");
+});
+
 test("30 messages in a second are fine, and one more closes the connection with rate", async () => {
   const { pcSocket, phoneSocket, conn } = await pairOfDevices();
   vi.setSystemTime(Date.now() + 1000);

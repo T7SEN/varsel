@@ -47,13 +47,25 @@ export const dayNumber = () => Math.floor(Date.now() / DAY);
 export class Pace {
   private second = 0;
   private count = 0;
+  private left = 0;
 
   /** `phones` is only asked for when it matters. A PC sends to all of its phones at once. */
   tooFast(phones: () => number): boolean {
-    const second = Math.floor(Date.now() / SECOND);
-    if (second !== this.second) [this.second, this.count] = [second, 0];
+    this.look();
     this.count += 1;
-    return this.count > MESSAGES_A_SECOND && this.count > MESSAGES_A_SECOND * (1 + phones());
+    if (this.count <= MESSAGES_A_SECOND) return false;
+    return this.count > MESSAGES_A_SECOND * (1 + phones() + this.left);
+  }
+
+  /** What the PC sent this phone in the same second still counts, so the phone does too. */
+  phoneLeft() {
+    this.look();
+    this.left += 1;
+  }
+
+  private look() {
+    const second = Math.floor(Date.now() / SECOND);
+    if (second !== this.second) [this.second, this.count, this.left] = [second, 0, 0];
   }
 }
 

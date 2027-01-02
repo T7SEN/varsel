@@ -477,7 +477,10 @@ export class Hub extends DurableObject<Cloudflare.Env> {
     } catch {
       // It was closed already.
     }
-    if (pc) this.tell(pc, { t: "peerClosed", conn: peer.conn });
+    if (pc) {
+      pc.pace.phoneLeft();
+      this.tell(pc, { t: "peerClosed", conn: peer.conn });
+    }
     if (role.is !== "pc") return;
     for (const { peer: phone } of this.pairingWith(role.pc)) this.refuse(phone, "slot");
     for (const [phone, was] of this.phonesOf(role.pc)) {
